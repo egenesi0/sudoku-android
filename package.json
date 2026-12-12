@@ -1,6 +1,6 @@
 {
   "name": "sudoku-app",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "license": "MIT",
   "private": true,
   "description": "iOS and Android apps for the Sudoku web game, built with Capacitor",
