@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- app shortcut icon before Android 8 (no adaptive icons): white disc + glyph -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFFFF" android:pathData="M24,2a22,22 0,1 1,0 44a22,22 0,1 1,0 -44z"/>
+    <group android:translateX="12" android:translateY="12">
+        <path android:strokeColor="#5A6CD0" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M5,20V11M12,20V4M19,20v-6"/>
+    </group>
+</vector>

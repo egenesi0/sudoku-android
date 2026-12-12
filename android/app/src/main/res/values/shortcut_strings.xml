@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- labels of the home screen shortcuts (xml/shortcuts.xml), same words as the game -->
+<resources>
+    <string name="shortcut_daily_short">Daily</string>
+    <string name="shortcut_daily_long">Daily challenge</string>
+    <string name="shortcut_stats_short">Statistics</string>
+    <string name="shortcut_stats_long">Statistics</string>
+</resources>

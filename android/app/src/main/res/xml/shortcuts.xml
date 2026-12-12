@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press menu on the home screen icon. Each opens the app with a URL
+     that native/ui.js routes (appUrlOpen). targetPackage cannot follow
+     applicationIdSuffix, so debug builds have their own copy in src/debug. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="daily"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_daily"
+        android:shortcutShortLabel="@string/shortcut_daily_short"
+        android:shortcutLongLabel="@string/shortcut_daily_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="com.egenesio.sudoku://daily"
+            android:targetPackage="com.egenesio.sudoku"
+            android:targetClass="com.egenesio.sudoku.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="stats"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_stats"
+        android:shortcutShortLabel="@string/shortcut_stats_short"
+        android:shortcutLongLabel="@string/shortcut_stats_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="com.egenesio.sudoku://stats"
+            android:targetPackage="com.egenesio.sudoku"
+            android:targetClass="com.egenesio.sudoku.MainActivity" />
+    </shortcut>
+</shortcuts>
