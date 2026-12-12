@@ -1557,6 +1557,26 @@
         '</div>',
     );
     $('#screen-home #resume').before(homeDay);
+
+    // Home background: a faded sudoku board tilted 25° to the right, behind
+    // the Daily card (decoration only: hidden from screen readers, no taps)
+    (function () {
+        var P = ['530070000', '600195000', '098000060', '800060003', '400803001', '700020006', '060000280', '000419005', '000080079'];
+        var g = '';
+        for (var i = 1; i < 9; i++) {
+            var v = i * 40, cls = i % 3 ? '' : ' class="box"';
+            g += '<line' + cls + ' x1="' + v + '" y1="0" x2="' + v + '" y2="360"/><line' + cls + ' x1="0" y1="' + v + '" x2="360" y2="' + v + '"/>';
+        }
+        P.forEach(function (row, r) {
+            row.split('').forEach(function (d, c) {
+                if (d !== '0') g += '<text x="' + (c * 40 + 20) + '" y="' + (r * 40 + 20) + '">' + d + '</text>';
+            });
+        });
+        $('#screen-home').prepend(el(
+            '<div class="home-bg" aria-hidden="true"><svg class="home-bg__board" viewBox="-2 -2 364 364">' +
+                g + '<rect class="box" x="0" y="0" width="360" height="360" rx="6"/></svg></div>',
+        ));
+    })();
     var PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>';
     function todayKey() {
         var d = new Date();

@@ -1777,3 +1777,43 @@ html[data-platform] .home-day.is-done .home-day__btn { border: 1px solid var(--l
     .onb__card, .onb__slide.is-active .onb__card { transform: none; }
     .onb__cta { transition: none; }
 }
+
+/* ═══ 19. HOME BACKGROUND: FADED TILTED BOARD (native/ui.js) ══════════
+   A large sudoku board behind the Daily card, rotated 25° to the right and
+   faded out in a circle. Light theme a touch stronger so both read alike. */
+.home-bg { display: none; }
+html[data-platform] .home-bg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+html[data-platform] #screen-home .home { position: relative; z-index: 1; }
+html[data-platform] .home-bg__board {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 150vw;
+    height: 150vw;
+    overflow: visible;
+    transform: translate(-50%, -50%) rotate(25deg);
+    opacity: 0.07;
+    -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+    color: var(--text);
+}
+html[data-platform][data-theme="light"] .home-bg__board { opacity: 0.09; }
+html[data-platform] .home-bg__board line,
+html[data-platform] .home-bg__board rect { fill: none; stroke: currentColor; stroke-width: 0.8; }
+html[data-platform] .home-bg__board .box { stroke-width: 1.6; }
+html[data-platform] .home-bg__board rect.box { stroke-width: 2; }
+html[data-platform] .home-bg__board text {
+    font-family: var(--syne);
+    font-size: 19px;
+    font-weight: 700;
+    fill: currentColor;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
