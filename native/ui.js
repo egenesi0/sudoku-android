@@ -1696,6 +1696,28 @@
     }, true);
 
     // ------------------------------------------------------------------
+    // App shortcuts: long-pressing the icon on the Android home screen
+    // offers Daily and Statistics (android/app/src/main/res/xml/shortcuts.xml).
+    // Each opens the app with com.egenesio.sudoku://daily or ://stats; the
+    // App plugin passes it on as appUrlOpen, both on a cold start (the event
+    // waits for this listener) and when the app was already running.
+    // ------------------------------------------------------------------
+    var SHORTCUT_ROUTES = { daily: '#/daily', stats: '#/stats' };
+    function openShortcut(url) {
+        var m = /^[\w.+-]+:\/\/([\w-]+)/.exec(url || '');
+        var to = m && SHORTCUT_ROUTES[m[1]];
+        if (!to) return;
+        if (location.hash === to) {
+            // already there: just close whatever is on top (Me, a card)
+            if (window.closePopup) document.querySelectorAll('dialog[open]').forEach(function (d) { window.closePopup(d); });
+            return;
+        }
+        if (routeNow() === 'play') window.dispatchEvent(new Event('pagehide')); // the game saves on pagehide
+        location.hash = to; // the game's router closes any open dialog
+    }
+    if (Cap.Plugins.App) Cap.Plugins.App.addListener('appUrlOpen', function (e) { openShortcut(e && e.url); });
+
+    // ------------------------------------------------------------------
     syncTabs();
     syncSettingsText();
 })();
