@@ -744,6 +744,22 @@ html[data-platform] .native-hint .tag { margin: 0 0 0.3rem; color: var(--gold); 
     color: var(--mid);
     background: var(--line);
 }
+/* replays the explanation on the board (native/ui.js); beside the close button, or in its place on Android */
+.hint__replay {
+    position: absolute;
+    top: 1.4rem;
+    right: calc(var(--pad) + 40px);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--mid);
+    background: var(--line);
+}
+.hint__replay svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-platform="android"] .hint__replay { right: var(--pad); }
 .hint__icon { display: none; }
 html[data-platform="ios"] .hint__show { border: 0; background: var(--line-hi); }
 
