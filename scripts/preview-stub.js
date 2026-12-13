@@ -27,7 +27,7 @@
                 impact: function (o) { console.log('[haptic] impact', o.style); return ok(); },
                 notification: function (o) { console.log('[haptic] notification', o.type); return ok(); },
             },
-            StatusBar: { setStyle: function () { return ok(); } },
+            SystemBars: { setStyle: function () { return ok(); } },
             SplashScreen: { hide: function () { return ok(); } },
             App: {
                 addListener: function (e, fn) { (listeners[e] = listeners[e] || []).push(fn); return ok({ remove: function () {} }); },
