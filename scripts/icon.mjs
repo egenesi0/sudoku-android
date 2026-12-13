@@ -36,14 +36,14 @@ const DIGITS = [[0, 0, '5', RAMP[6]], [2, 0, '3', RAMP[4]], [1, 1, '7', 'on'], [
 
 export function iconSvg(theme = 'light', { background = true } = {}) {
   const c = THEMES[theme];
-  const x0 = 106, s = 100;
+  // no outer frame: the two inner lines run edge to edge of the grid
+  const G = 342, x0 = (512 - G) / 2, s = G / 3;
   let g = background ? `<rect width="512" height="512" fill="${c.bg}"/>` : '';
-  g += `<rect x="${x0}" y="${x0}" width="300" height="300" rx="40" fill="none" stroke="${c.line}" stroke-width="10"/>`;
   for (let k = 1; k < 3; k++) {
-    g += `<path d="M${x0 + k * s} ${x0 + 14}V${x0 + 300 - 14}M${x0 + 14} ${x0 + k * s}H${x0 + 300 - 14}" stroke="${c.line}" stroke-width="6" stroke-linecap="round"/>`;
+    g += `<path d="M${x0 + k * s} ${x0}V${x0 + G}M${x0} ${x0 + k * s}H${x0 + G}" stroke="${c.line}" stroke-width="6" stroke-linecap="round"/>`;
   }
   g += `<rect x="${x0 + s + 12}" y="${x0 + s + 12}" width="${s - 24}" height="${s - 24}" rx="18" fill="${c.cell}"/>`;
-  g += `<g font-family="Syne" font-weight="700" font-size="70">${DIGITS.map(
+  g += `<g font-family="Syne" font-weight="700" font-size="80">${DIGITS.map(
     ([col, row, d, fill]) =>
       `<text data-cx="${x0 + col * s + s / 2}" data-cy="${x0 + row * s + s / 2}" fill="${fill === 'on' ? c.onCell : fill}">${d}</text>`,
   ).join('')}</g>`;

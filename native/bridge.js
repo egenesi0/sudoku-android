@@ -233,7 +233,9 @@
     // -----------------------------------------------------------------
     function syncStatusBar() {
         var dark = root.getAttribute('data-theme') !== 'light';
-        if (P.StatusBar) P.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(function () {});
+        // SystemBars is built into Capacitor core; the @capacitor/status-bar
+        // plugin was dropped because its Android code calls APIs Play flags
+        if (P.SystemBars) P.SystemBars.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(function () {});
         // Android only: colour of the strips behind the system bars on older
         // WebViews (same colours as the page background in css/style.css)
         if (P.WindowBackground) {
