@@ -74,9 +74,9 @@ html[data-platform="android"] {
 html[data-platform="ios"][data-theme="light"],
 html[data-platform="android"][data-theme="light"] {
     --bg: #f0eee8;
-    --bg-raise: #ffffff;
+    --bg-raise: #fbfaf7;
     --bg-cell: #ffffff;
-    --surface: #ffffff;
+    --surface: #fbfaf7;
     --surface-2: #e6e3dc;
     --nav-bg: rgba(240, 238, 232, 0.92);
     --line: rgba(0, 0, 0, 0.08);
@@ -710,6 +710,9 @@ html[data-platform] .sheet:not(.sheet--center):not(#dlg-settings)::before {
 html[data-platform="ios"] .sheet:not(.sheet--center) { border-radius: 26px 26px 0 0; }
 html[data-platform="android"] .sheet:not(.sheet--center) { border-radius: 28px 28px 0 0; }
 html[data-platform="android"] .sheet:not(.sheet--center):not(#dlg-settings)::before { width: 32px; height: 4px; background: var(--m3-outline); opacity: 0.5; }
+/* no grab handle on any menu: the web's [data-popup] handle (web/css/style.css) and the sheet handle above are both hidden */
+html[data-platform] [data-popup]::before,
+html[data-platform] .sheet:not(.sheet--center):not(#dlg-settings)::before { display: none; }
 html[data-platform] .sheet--center { border: 0; border-radius: 28px; background: var(--group-bg, var(--m3-container-high)); }
 
 /* ═══ 7. HINT SHEET (native/ui.js) ═══════════════════════════════════ */
