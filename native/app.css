@@ -1836,3 +1836,163 @@ html[data-platform] .home-bg__board text {
     text-anchor: middle;
     dominant-baseline: central;
 }
+
+/* ═══ 20. iOS: REAL UIKIT CHROME + SYSTEM LOOK (native/ios.js) ═══════
+   The tab bar and the play screen's bar are UIKit (NativeChromePlugin,
+   Liquid Glass on iOS 26); ui.js's web versions stay in the page, hidden.
+   Everything else takes the system look: SF Pro text, SF Rounded digits,
+   grouped lists, system switches, menus and pickers. Only iOS. */
+
+html.native-chrome .tabbar,
+html.native-chrome body[data-screen] .playbar { display: none !important; }
+html.native-chrome { --tab-space: calc(var(--native-tab-h, 83px) + 4px); }
+html.native-chrome body[data-screen="play"] .app { padding-top: calc(var(--st) + var(--native-top-h, 44px) + 12px); }
+/* Select difficulty, driven from the native "more" menu, never shows */
+html.quiet-new #dlg-new { visibility: hidden !important; animation: none !important; }
+html.quiet-new #dlg-new::backdrop { background: transparent !important; animation: none !important; }
+
+/* type: SF Pro everywhere (the website's Syne stays only in the logo),
+   SF Rounded for the numbers you play with */
+html[data-platform="ios"] {
+    --syne: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    --rounded: ui-rounded, -apple-system, system-ui, sans-serif;
+    font-family: var(--sys);
+}
+html[data-platform="ios"] .home__intro .title { font-family: "Syne", var(--sys); }
+html[data-platform="ios"] .cell,
+html[data-platform="ios"] .num__d,
+html[data-platform="ios"] .hud__val,
+html[data-platform="ios"] .ns-val,
+html[data-platform="ios"] .ns-big,
+html[data-platform="ios"] .ns-ring span,
+html[data-platform="ios"] .stat-list b,
+html[data-platform="ios"] .rules-demo span {
+    font-family: var(--rounded);
+    letter-spacing: 0;
+}
+html[data-platform="ios"] .cell { font-weight: 500; }
+html[data-platform="ios"] .num__d { font-weight: 400; }
+html[data-platform="ios"] .notes-mode .num__d { font-family: var(--rounded); }
+/* large titles: 34pt bold, as UINavigationBar's */
+html[data-platform="ios"] .title--page,
+html[data-platform="ios"] #dlg-settings .sheet__head h2 {
+    font-family: var(--sys);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+}
+html[data-platform="ios"] .sheet__head h2,
+html[data-platform="ios"] .result__title,
+html[data-platform="ios"] .hint__title,
+html[data-platform="ios"] .row__name { letter-spacing: 0; }
+/* section headers of grouped lists: footnote, secondary, no tracking */
+html[data-platform="ios"] .label,
+html[data-platform="ios"] #dlg-settings .label,
+html[data-platform="ios"] .native-label {
+    font-family: var(--sys);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--mid);
+}
+html[data-platform="ios"] .native-label { margin: 1.8rem 0 0.45rem 1rem; }
+html[data-platform="ios"] .tag { font-family: var(--sys); letter-spacing: 0.02em; }
+
+/* grouped list rows: 17pt body, 44pt minimum */
+html[data-platform="ios"] .toggle,
+html[data-platform="ios"] .row { min-height: 48px; }
+html[data-platform="ios"] .toggle__text > span,
+html[data-platform="ios"] .row__name { font-size: 17px; font-weight: 400; }
+html[data-platform="ios"] .native-value { font-size: 17px; color: var(--mid); }
+html[data-platform="ios"] .native-chevron { color: var(--dim); opacity: 0.7; }
+html[data-platform="ios"] .native-chevron svg { width: 14px; height: 14px; stroke-width: 2.6; }
+html[data-platform="ios"] .toggle:active,
+html[data-platform="ios"] .row:active { background: var(--line); }
+
+/* system switch (WebKit's UISwitch look, iOS 17.4+): the web switch goes */
+html.native-switch .toggle .switch { display: none; }
+html.native-switch .toggle input[switch] {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    flex: none;
+    margin: 0;
+    color: #34c759;
+    accent-color: #34c759;
+}
+
+/* a transparent <select> / <input type="time"> over a row: tapping the row
+   opens the system menu or time picker right there */
+html[data-platform="ios"] .native-overlay { position: relative; }
+html[data-platform="ios"] .native-overlay__control {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px; /* no zoom on focus */
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+/* home: Continue as the prominent button, New game as the plain one */
+html[data-platform="ios"] .resume,
+html[data-platform="ios"] #home-new {
+    border-radius: 999px;
+    box-shadow: none;
+}
+html[data-platform="ios"] .resume {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+html[data-platform="ios"] .resume .resume__meta { color: inherit; opacity: 0.75; }
+html[data-platform="ios"] .pill-action#home-new {
+    min-height: 56px;
+    background: var(--line-hi);
+    color: var(--text);
+}
+html[data-platform="ios"] .home:has(.resume[hidden]) .pill-action#home-new {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+html[data-platform="ios"] .resume:active,
+html[data-platform="ios"] #home-new:active { opacity: 0.7; transform: none; }
+
+/* play: mistakes and time as plain labels, not coloured chips */
+html[data-platform="ios"] .hud { gap: 0; margin-bottom: 0.5rem; }
+html[data-platform="ios"] .hud__cell,
+html[data-platform="ios"] .hud__cell + .hud__cell,
+html[data-platform="ios"] #hud-mistakes-cell {
+    height: auto;
+    padding: 0 4px;
+    gap: 6px;
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+}
+html[data-platform="ios"] .hud__label,
+html[data-platform="ios"] #hud-mistakes-cell .hud__label {
+    font-family: var(--sys);
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--mid);
+}
+html[data-platform="ios"] .hud__val { font-size: 17px; font-weight: 600; }
+/* tools: icon over a caption, no tiles, like a toolbar */
+html[data-platform="ios"] .tool,
+html[data-platform="ios"] .tool:hover { background: none; }
+html[data-platform="ios"] .tool span { font-size: 12px; }
+html[data-platform="ios"] .tool.on { background: var(--accent-md); color: var(--accent); }
+html[data-platform="ios"] .tool:active { background: var(--line); }
+
+/* centred alerts and cards: iOS 26 corner radius */
+html[data-platform="ios"] .sheet--center { border-radius: 34px; }
+html[data-platform="ios"] .sheet:not(.sheet--center):not(#dlg-settings) { border-radius: 34px 34px 0 0; }
+html[data-platform="ios"] .btn { font-family: var(--sys); letter-spacing: 0; text-transform: none; border-radius: 999px; }

@@ -23,7 +23,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// The Capacitor bridge with two iOS tweaks the web layer can't make itself.
+/// The Capacitor bridge with the iOS pieces the web layer can't make itself.
 class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
@@ -31,5 +31,7 @@ class AppViewController: CAPBridgeViewController {
         // from iOS 16; the deployment target is 15. Scrolling still works.
         webView?.scrollView.bounces = false
         webView?.scrollView.alwaysBounceVertical = false
+        // native tab bar, play-screen bar and alerts (driven by native/ios.js)
+        bridge?.registerPluginInstance(NativeChromePlugin())
     }
 }

@@ -43,8 +43,9 @@ const inject = (anchor, snippet, where) => {
 inject('<script', '<script src="native/bridge.js"></script>\n        ', 'before');
 inject('href="css/style.css" />', '\n        <link rel="stylesheet" href="native/app.css" />', 'after');
 // ui.js (tab bar, headers) runs after theme.js and before the game module,
-// so the game's translations also reach the elements it adds
-inject('<script src="js/theme.js" defer></script>', '\n        <script src="native/ui.js" defer></script>', 'after');
+// so the game's translations also reach the elements it adds; ios.js (real
+// UIKit bars on iOS) runs right after it
+inject('<script src="js/theme.js" defer></script>', '\n        <script src="native/ui.js" defer></script>\n        <script src="native/ios.js" defer></script>', 'after');
 
 // PREVIEW=ios|android: fake Capacitor so the app UI can be checked in a
 // desktop browser (python3 -m http.server -d www). Never use for real builds.

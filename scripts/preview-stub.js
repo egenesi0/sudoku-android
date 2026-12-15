@@ -35,6 +35,63 @@
             },
         },
     };
+    // iOS: a stand-in for the NativeChrome plugin (real UIKit bars in the
+    // app), drawn as plain boxes so the page's spacing can be checked
+    if (platform === 'ios') {
+        var nc = {};
+        var emit = function (e, d) { (nc[e] || []).forEach(function (f) { f(d); }); };
+        window.__native = emit; // fake a native tap from the console: __native('topBarAction', { id: 'level:easy' })
+        var box = function (css) {
+            var d = document.createElement('div');
+            d.style.cssText = 'position:fixed;left:0;right:0;z-index:9999;display:none;align-items:center;justify-content:space-around;' +
+                'font:600 11px -apple-system,system-ui;color:#888;background:rgba(128,128,128,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);' + css;
+            document.documentElement.appendChild(d);
+            return d;
+        };
+        var tab, top;
+        var ready = function () {
+            if (tab) return;
+            tab = box('bottom:0;height:83px;padding-bottom:34px;box-sizing:border-box');
+            top = box('top:59px;height:44px;padding:0 16px');
+            setTimeout(function () { emit('layout', { tabBar: 83, topBar: 44 }); }, 0);
+        };
+        var show = function (el, v) { if (v !== undefined) el.style.display = v ? 'flex' : 'none'; };
+        window.Capacitor.isPluginAvailable = function (n) { return n === 'NativeChrome'; };
+        window.Capacitor.registerPlugin = function () {
+            return {
+                addListener: function (e, fn) { (nc[e] = nc[e] || []).push(fn); return ok({ remove: function () {} }); },
+                setAppearance: function () { return ok(); },
+                setTabs: function (o) {
+                    ready();
+                    tab.innerHTML = '';
+                    o.tabs.forEach(function (t) {
+                        var b = document.createElement('button');
+                        b.textContent = t.title;
+                        b.dataset.id = t.id;
+                        b.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:8px';
+                        b.onclick = function () { emit('tabSelected', { id: t.id }); };
+                        tab.appendChild(b);
+                    });
+                    return ok();
+                },
+                setTabBar: function (o) {
+                    ready();
+                    show(tab, o.visible);
+                    if (o.selected) tab.querySelectorAll('button').forEach(function (b) { b.style.color = b.dataset.id === o.selected ? '#8fa8ff' : ''; });
+                    return ok();
+                },
+                setTopBar: function (o) {
+                    ready();
+                    show(top, o.visible);
+                    top.innerHTML = '<span>&lsaquo;</span><span style="text-align:center">' + (o.title || '') + '<br><small>' + (o.subtitle || '') + '</small></span><span>' + (o.paused ? '&#9654;' : '&#10073;&#10073;') + ' &middot;&middot;&middot;</span>';
+                    console.log('[native] topBar', JSON.stringify(o.menu || {}));
+                    return ok();
+                },
+                alert: function (o) { console.log('[native] alert', JSON.stringify(o)); return ok({ index: 0 }); },
+                actionSheet: function (o) { console.log('[native] actionSheet', JSON.stringify(o)); return ok({ index: -1 }); },
+            };
+        };
+    }
     // simulate the Android back button from the console: __back()
     window.__back = function () { (listeners.backButton || []).forEach(function (f) { f({}); }); };
     // fake safe areas so layouts can be checked: an iPhone notch + home indicator
