@@ -667,7 +667,7 @@
     if (platform === 'android' && Cap.isPluginAvailable && Cap.isPluginAvailable('ApkInstaller')) (function () {
         var Installer = Cap.Plugins.ApkInstaller;
         var AppP = Cap.Plugins.App;
-        var LATEST = 'https://api.github.com/repos/egenesi0/sudoku-mobile/releases/latest';
+        var LATEST = 'https://api.github.com/repos/egenesi0/sudoku-android/releases/latest';
         var LAST_CHECK = 'native:update-check';
         var FOUND = 'native:update-found'; // what that check found (JSON), so a recent check is still shown
         var SIX_HOURS = 6 * 3600 * 1000;
