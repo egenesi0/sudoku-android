@@ -503,6 +503,11 @@
             dlg.scrollTop = 0;
         }, 180);
     }
+    // for the iOS edge swipe (native/ios.js): the page has already slid away
+    window.SudokuNative.closeSubNow = function () {
+        delete dlg.dataset.sub;
+        dlg.scrollTop = 0;
+    };
     $('#set-game', feel).addEventListener('click', function () { openSub('game'); });
     $('#me-trophies', cards).addEventListener('click', function () { openSub('trophies'); });
     // system back (Android) and Esc: leave the sub-page first

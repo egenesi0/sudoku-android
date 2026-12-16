@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 /// Native iOS chrome around the web game: a real UITabBar, a navigation bar
 /// for the play screen (back, pause and a "more" menu) and system alerts.
@@ -8,7 +9,7 @@ import Capacitor
 /// and keeps the game's own logic: this plugin only shows controls and reports
 /// taps back as events.
 @objc(NativeChromePlugin)
-public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
+public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, UIGestureRecognizerDelegate {
     public let identifier = "NativeChromePlugin"
     public let jsName = "NativeChrome"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -18,6 +19,7 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
         CAPPluginMethod(name: "setTopBar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "alert", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "actionSheet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setSwipeBack", returnType: CAPPluginReturnPromise),
     ]
 
     private var tabBar: UITabBar?
@@ -30,6 +32,7 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
     private var moreItem: UIBarButtonItem?
     private var lastTabHeight: CGFloat = -1
     private var lastTopHeight: CGFloat = -1
+    private var edgePan: UIScreenEdgePanGestureRecognizer?
 
     private var hostView: UIView? { bridge?.viewController?.view }
 
@@ -260,6 +263,62 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
                 }
             }
             (vc.presentedViewController ?? vc).present(alert, animated: true)
+        }
+    }
+
+    // MARK: swipe back
+
+    /// { enabled: Bool } — the web layer turns the left-edge swipe on where
+    /// there is somewhere to go back to (play, Me sub-pages, statistics).
+    /// WKWebView's own back/forward swipe stays off: the app routes with
+    /// hashes, so history swipes would jump between tabs.
+    @objc func setSwipeBack(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let enabled = call.getBool("enabled", false)
+            if enabled, self.edgePan == nil, let web = self.bridge?.webView {
+                let pan = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(self.onEdgePan(_:)))
+                pan.edges = .left
+                pan.delegate = self
+                web.addGestureRecognizer(pan)
+                // the page must not scroll or tap while the edge swipe is deciding
+                web.scrollView.panGestureRecognizer.require(toFail: pan)
+                self.edgePan = pan
+            }
+            self.edgePan?.isEnabled = enabled
+            call.resolve()
+        }
+    }
+
+    public func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        false
+    }
+
+    /// Sends { state: began|changed|ended|cancelled, x, width, completed? }.
+    /// The web page moves with the finger; the navigation bar moves with it
+    /// here, so the whole screen slides like a UINavigationController pop.
+    @objc private func onEdgePan(_ g: UIScreenEdgePanGestureRecognizer) {
+        guard let view = g.view else { return }
+        let width = max(view.bounds.width, 1)
+        let x = max(0, g.translation(in: view).x)
+        let bar = (navBar?.isHidden == false) ? navBar : nil
+        switch g.state {
+        case .began, .changed:
+            bar?.transform = CGAffineTransform(translationX: x, y: 0)
+            notifyListeners("swipeBack", data: ["state": g.state == .began ? "began" : "changed", "x": x, "width": width])
+        case .ended, .cancelled, .failed:
+            let v = g.velocity(in: view).x
+            let completed = g.state == .ended && (x > width * 0.35 || (v > 600 && x > 20)) && v > -200
+            notifyListeners("swipeBack", data: ["state": completed ? "ended" : "cancelled", "x": x, "width": width, "completed": completed])
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
+                bar?.transform = completed ? CGAffineTransform(translationX: width, y: 0) : .identity
+            }, completion: { _ in
+                guard completed, let bar = bar else { return }
+                bar.alpha = 0
+                bar.isHidden = true
+                bar.transform = .identity
+            })
+        default:
+            break
         }
     }
 

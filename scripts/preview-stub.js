@@ -89,6 +89,7 @@
             },
             alert: function (o) { console.log('[native] alert', JSON.stringify(o)); return ok({ index: 0 }); },
             actionSheet: function (o) { console.log('[native] actionSheet', JSON.stringify(o)); return ok({ index: -1 }); },
+            setSwipeBack: function (o) { console.log('[native] setSwipeBack', JSON.stringify(o)); return ok(); },
         };
     }
     // simulate the Android back button from the console: __back()

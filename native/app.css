@@ -364,8 +364,6 @@ html[data-platform] .hud .pause-btn,
 html[data-platform] #play-new {
     display: none;
 }
-html[data-platform="ios"] .hud { grid-template-columns: 1fr 1fr; }
-html[data-platform="ios"] .hud > .hud__cell + .hud__cell { padding-left: 0; border-left: 0; }
 
 /* Android: HUD as chips */
 html[data-platform="android"] .hud {
@@ -1477,7 +1475,7 @@ html[data-platform] .me-card__medals .medal { width: 24px; height: 24px; margin-
 html[data-platform] .me-cards .native-chevron { margin-left: 0; }
 
 /* sub-pages (Game settings, Trophies) replace the Me page */
-html[data-platform] #dlg-settings[data-sub] > :not(.me-sub) { display: none !important; }
+html[data-platform] #dlg-settings[data-sub]:not(.swipe-peek) > :not(.me-sub) { display: none !important; }
 html[data-platform] #dlg-settings[data-sub="game"] .me-sub[data-sub="game"],
 html[data-platform] #dlg-settings[data-sub="trophies"] .me-sub[data-sub="trophies"] {
     display: block;
@@ -1897,4 +1895,77 @@ html[data-platform="ios"] .pill-action#home-new {
 html[data-platform="ios"] .home:has(.resume[hidden]) .pill-action#home-new {
     background: var(--accent);
     color: var(--accent-ink);
+}
+
+/* home: Continue and New game share one line; with a game to continue,
+   New game is a round + at the end of it (ios.js builds .home-row) */
+html.native-chrome .home-row { display: flex; align-items: stretch; gap: 10px; margin-top: 1.6rem; }
+html.native-chrome #screen-home .home-row .resume { flex: 1; min-width: 0; margin: 0; }
+html.native-chrome .home-row #home-new { flex: 1; margin: 0; }
+html.native-chrome .home-row .resume:not([hidden]) + #home-new {
+    flex: none;
+    width: 76px;
+    min-height: 76px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+}
+html.native-chrome .home-row .resume:not([hidden]) + #home-new span { display: none; }
+html.native-chrome .home-row .resume:not([hidden]) + #home-new svg { width: 28px; height: 28px; }
+html.native-chrome #screen-home .home__menu { display: none; }
+
+/* edge swipe back (ios.js): the page follows the finger over a darker
+   background, with the shadow of a pushed screen on its left */
+html.native-chrome .swiping {
+    position: relative;
+    z-index: 2;
+    background: var(--bg);
+    box-shadow: -12px 0 28px rgba(0, 0, 0, calc(0.28 * (1 - var(--swipe-p, 0))));
+    animation: none !important;
+    will-change: transform;
+}
+html.native-chrome .swipe-settle { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ═══ 21. iOS RESPONSIVENESS ════════════════════════════════════════
+   What made taps feel slow in the WebView: no pressed state (WebKit only
+   applies :active once the page listens for touches; ios.js does now),
+   :hover sticking after a tap, colour transitions delaying the feedback,
+   and fades on screens and the Me page where iOS switches tabs at once. */
+html.native-chrome { touch-action: manipulation; }
+
+/* tabs switch at once, as UITabBarController does; the play screen
+   still comes in with the game's short entry */
+html.native-chrome body:not([data-screen="play"]) .screen.active { animation: none; }
+html.native-chrome #dlg-settings,
+html.native-chrome #dlg-settings.closing { animation: none !important; }
+
+/* no sticky hover after a tap */
+html.native-chrome .tool:hover { background: var(--surface); color: var(--mid); }
+html.native-chrome .tool.on:hover { background: var(--accent); color: var(--accent-ink); }
+html.native-chrome .pill-action:hover { transform: none; box-shadow: none; }
+html.native-chrome .row:hover .row__arrow,
+html.native-chrome .diff .row:hover .row__arrow { transform: none; }
+
+/* pressed states show at touch-down, with no fade in */
+html.native-chrome .num,
+html.native-chrome .tool { transition: opacity 0.3s, transform 0.2s var(--ease); }
+html.native-chrome .tool:active { transform: scale(0.95); }
+html.native-chrome .tool:not(.on):active { background: var(--line-hi); }
+html.native-chrome .resume:active,
+html.native-chrome #home-new:active { transform: scale(0.97); opacity: 0.85; }
+html.native-chrome .btn:active { transform: scale(0.97); opacity: 0.85; }
+html.native-chrome #dlg-settings .native-rows > li > .toggle:active,
+html.native-chrome #dlg-settings .native-rows > li > button:active,
+html.native-chrome .native-overlay:active,
+html.native-chrome .diff .row:active,
+html.native-chrome [data-popup] .rows .row:active { background: var(--line-hi); }
+/* swiping a Me sub-page: the Me page shows underneath, the sub-page lies
+   over it (same place, same padding) and follows the finger */
+html.native-chrome #dlg-settings.swipe-peek > .me-sub.swiping {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    min-height: 100%;
+    padding: inherit;
 }

@@ -25,6 +25,9 @@
     var s = function (k) { return SN.str ? SN.str(k) : k; };
 
     root.classList.add('native-chrome');
+    // WebKit only shows :active pressed states once the page listens for
+    // touches; without it every button feels a beat late
+    document.addEventListener('touchstart', function () {}, { passive: true });
 
     // ------------------------------------------------------------------
     // Light/dark and accent follow the app's own theme setting
@@ -135,6 +138,7 @@
     }
     function sync() {
         if (quiet) return;
+        syncSwipe();
         var screen = body.dataset.screen || 'home';
         // a sheet or alert from the page covers the whole screen: no bars over it
         var modal = !!document.querySelector('dialog[open]:not(#dlg-settings)');
@@ -159,6 +163,7 @@
         if ($(sel)) watch.observe($(sel), { childList: true, characterData: true, subtree: true });
     });
     watch.observe($('#pause'), { attributes: true, attributeFilter: ['class'] });
+    if ($('#dlg-settings')) watch.observe($('#dlg-settings'), { attributes: true, attributeFilter: ['data-sub'] });
     // tab state lives on the web tab bar's buttons
     watch.observe($('.tabbar'), { subtree: true, attributes: true, attributeFilter: ['class'] });
     addEventListener('hashchange', function () { setTimeout(sync, 0); });
@@ -199,6 +204,19 @@
         return { x: r.left, y: r.top, width: r.width, height: r.height };
     }
     var homeNew = $('#home-new');
+    // Continue and New game on one line: with a game to continue, New game
+    // folds into a round + button at the end of the row (app.css)
+    var resumeBtn = $('#resume');
+    if (homeNew && resumeBtn) {
+        var homeRow = document.createElement('div');
+        homeRow.className = 'home-row';
+        resumeBtn.before(homeRow);
+        homeRow.appendChild(resumeBtn);
+        homeRow.appendChild(homeNew);
+        var nameNew = function () { homeNew.setAttribute('aria-label', text('#home-new span')); };
+        nameNew();
+        document.addEventListener('langchange', function () { setTimeout(nameNew, 0); });
+    }
     if (homeNew) homeNew.addEventListener('click', function (e) {
         e.stopImmediatePropagation();
         e.preventDefault();
@@ -309,6 +327,74 @@
         makeSwitches();
         new MutationObserver(makeSwitches).observe($('#dlg-settings'), { childList: true, subtree: true });
     }
+
+    // ------------------------------------------------------------------
+    // Swipe from the left edge to go back, as in a navigation stack:
+    // play → home, a Me sub-page → Me, Statistics → Me. The plugin's edge
+    // gesture reports the finger; the page slides with it (the native top
+    // bar slides on the Swift side) and the back action runs when it lets go.
+    // ------------------------------------------------------------------
+    function backTarget() {
+        var dlg = $('#dlg-settings');
+        if (dlg && dlg.open) {
+            if (!dlg.dataset.sub || document.querySelector('dialog[open]:not(#dlg-settings)')) return null;
+            var page = $('.me-sub[data-sub="' + dlg.dataset.sub + '"]', dlg);
+            return page && { el: page, peek: dlg, back: function () { SN.closeSubNow ? SN.closeSubNow() : $('.me-sub__back', page).click(); } };
+        }
+        if (document.querySelector('dialog[open]')) return null;
+        var screen = body.dataset.screen;
+        if (screen === 'play') return { el: $('#main'), back: function () { $('.playbar__back').click(); } };
+        if (screen === 'stats' && $('.stats-back')) return { el: $('#main'), back: function () { $('.stats-back').click(); } };
+        return null;
+    }
+    var swipe = null;
+    var swipeOn = null;
+    function syncSwipe() {
+        var on = !!backTarget();
+        if (on === swipeOn) return;
+        swipeOn = on;
+        if (NC.setSwipeBack) NC.setSwipeBack({ enabled: on });
+    }
+    function settle(t) {
+        var el = t.el;
+        if (t.peek) t.peek.classList.remove('swipe-peek');
+        el.classList.remove('swiping', 'swipe-settle');
+        el.style.transform = '';
+        el.style.removeProperty('--swipe-p');
+    }
+    NC.addListener('swipeBack', function (e) {
+        if (e.state === 'began') {
+            swipe = backTarget();
+            if (swipe) {
+                swipe.el.classList.add('swiping');
+                if (swipe.peek) swipe.peek.classList.add('swipe-peek');
+            }
+        }
+        if (!swipe) return;
+        var el = swipe.el;
+        var p = Math.min(1, e.x / e.width);
+        if (e.state === 'began' || e.state === 'changed') {
+            el.style.transform = 'translate3d(' + e.x + 'px,0,0)';
+            el.style.setProperty('--swipe-p', p.toFixed(3));
+            return;
+        }
+        var done = e.state === 'ended' && e.completed;
+        var target = swipe;
+        swipe = null;
+        el.classList.add('swipe-settle');
+        el.style.transform = 'translate3d(' + (done ? e.width : 0) + 'px,0,0)';
+        el.style.setProperty('--swipe-p', done ? '1' : '0');
+        setTimeout(function () {
+            if (done) {
+                el.style.visibility = 'hidden';
+                target.back();
+                requestAnimationFrame(function () {
+                    settle(target);
+                    el.style.visibility = '';
+                });
+            } else settle(target);
+        }, 250);
+    });
 
     // ------------------------------------------------------------------
     // Start
