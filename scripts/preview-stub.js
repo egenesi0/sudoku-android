@@ -89,6 +89,20 @@
             },
             alert: function (o) { console.log('[native] alert', JSON.stringify(o)); return ok({ index: 0 }); },
             actionSheet: function (o) { console.log('[native] actionSheet', JSON.stringify(o)); return ok({ index: -1 }); },
+            setButtons: function (o) {
+                document.querySelectorAll('.stub-glass').forEach(function (n) { n.remove(); });
+                (o.buttons || []).forEach(function (b) {
+                    var n = document.createElement('div');
+                    n.className = 'stub-glass';
+                    n.textContent = b.symbol === 'chevron.backward' ? '‹' : b.symbol === 'xmark' ? '×' : b.symbol === 'questionmark' ? '?' : '⇪';
+                    n.style.cssText = 'position:fixed;z-index:2147483647;display:grid;place-items:center;border-radius:50%;background:rgba(128,128,128,.55);color:#fff;font:600 20px system-ui;' +
+                        'left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.size + 'px;height:' + b.size + 'px';
+                    n.onclick = function () { emit('buttonTap', { id: b.id }); };
+                    document.documentElement.appendChild(n);
+                });
+                return ok();
+            },
+            haptic: function (o) { console.log('[native] haptic', JSON.stringify(o)); return ok(); },
             setSwipeBack: function (o) { console.log('[native] setSwipeBack', JSON.stringify(o)); return ok(); },
         };
     }

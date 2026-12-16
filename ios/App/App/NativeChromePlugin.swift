@@ -20,6 +20,8 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, 
         CAPPluginMethod(name: "alert", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "actionSheet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSwipeBack", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setButtons", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
     ]
 
     private var tabBar: UITabBar?
@@ -33,6 +35,7 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, 
     private var lastTabHeight: CGFloat = -1
     private var lastTopHeight: CGFloat = -1
     private var edgePan: UIScreenEdgePanGestureRecognizer?
+    private var buttons: [String: UIButton] = [:]
 
     private var hostView: UIView? { bridge?.viewController?.view }
 
@@ -266,6 +269,74 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, 
         }
     }
 
+    // MARK: floating glass buttons
+
+    /// { buttons: [{ id, symbol, label, x, y, size }] } — round buttons over
+    /// the page (home "how to play", back on Me sub-pages and Statistics,
+    /// close and share on the Win screen). The web layer gives each one's
+    /// place in the page's own coordinates (CSS pixels = points); buttons not
+    /// in the list fade out. A tap sends buttonTap { id }.
+    @objc func setButtons(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let view = self.hostView else { return call.reject("no view") }
+            let list = call.getArray("buttons", JSObject.self) ?? []
+            var keep = Set<String>()
+            for item in list {
+                guard let id = item["id"] as? String else { continue }
+                keep.insert(id)
+                let size = CGFloat((item["size"] as? Double) ?? 44)
+                let frame = CGRect(x: CGFloat((item["x"] as? Double) ?? 0),
+                                   y: CGFloat((item["y"] as? Double) ?? 0),
+                                   width: size, height: size)
+                let button = self.buttons[id] ?? self.makeButton(id, in: view)
+                let symbol = (item["symbol"] as? String) ?? "circle"
+                button.configuration?.image = UIImage(systemName: symbol,
+                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
+                button.accessibilityLabel = item["label"] as? String
+                button.frame = frame
+                self.setVisible(button, true, animated: true)
+            }
+            for (id, button) in self.buttons where !keep.contains(id) {
+                self.setVisible(button, false, animated: true)
+            }
+            call.resolve()
+        }
+    }
+
+    private func makeButton(_ id: String, in view: UIView) -> UIButton {
+        var config: UIButton.Configuration
+        if #available(iOS 26.0, *) {
+            config = .glass()
+        } else {
+            config = .gray()
+            config.background.visualEffect = UIBlurEffect(style: .systemThinMaterial)
+        }
+        config.cornerStyle = .capsule
+        config.baseForegroundColor = .label
+        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
+            self?.notifyListeners("buttonTap", data: ["id": id])
+        })
+        button.isHidden = true
+        button.alpha = 0
+        view.addSubview(button)
+        buttons[id] = button
+        return button
+    }
+
+    // MARK: haptics
+
+    /// { style: "selection" | "light" } — only for tab changes and menu picks
+    @objc func haptic(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if call.getString("style") == "light" {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            } else {
+                UISelectionFeedbackGenerator().selectionChanged()
+            }
+            call.resolve()
+        }
+    }
+
     // MARK: swipe back
 
     /// { enabled: Bool } — the web layer turns the left-edge swipe on where
@@ -304,6 +375,8 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, 
         switch g.state {
         case .began, .changed:
             bar?.transform = CGAffineTransform(translationX: x, y: 0)
+            // the floating buttons belong to the page being popped: fade them
+            for b in buttons.values where !b.isHidden { b.alpha = 1 - min(1, x / (width * 0.5)) }
             notifyListeners("swipeBack", data: ["state": g.state == .began ? "began" : "changed", "x": x, "width": width])
         case .ended, .cancelled, .failed:
             let v = g.velocity(in: view).x
@@ -311,6 +384,7 @@ public class NativeChromePlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate, 
             notifyListeners("swipeBack", data: ["state": completed ? "ended" : "cancelled", "x": x, "width": width, "completed": completed])
             UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut], animations: {
                 bar?.transform = completed ? CGAffineTransform(translationX: width, y: 0) : .identity
+                if !completed { for b in self.buttons.values where !b.isHidden { b.alpha = 1 } }
             }, completion: { _ in
                 guard completed, let bar = bar else { return }
                 bar.alpha = 0

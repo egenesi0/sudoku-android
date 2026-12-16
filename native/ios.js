@@ -25,6 +25,11 @@
     var s = function (k) { return SN.str ? SN.str(k) : k; };
 
     root.classList.add('native-chrome');
+    // a light tick for tab changes and menu picks only (and only with
+    // Haptics on in Me); moves, mistakes and wins keep the game's own
+    function tick() {
+        if (NC.haptic && (!SN.hapticsEnabled || SN.hapticsEnabled())) NC.haptic({ style: 'selection' });
+    }
     // WebKit only shows :active pressed states once the page listens for
     // touches; without it every button feels a beat late
     document.addEventListener('touchstart', function () {}, { passive: true });
@@ -61,6 +66,7 @@
         return on ? on.dataset.tab : 'home';
     }
     NC.addListener('tabSelected', function (e) {
+        if (e.id !== currentTab()) tick();
         var b = webTab(e.id);
         if (b) b.click(); // ui.js routes it (and scrolls to the top on a second tap)
     });
@@ -121,9 +127,9 @@
         var id = e.id || '';
         if (id === 'back') $('.playbar__back').click();
         else if (id === 'pause') $('.playbar__pause').click();
-        else if (id === 'restart') $('#new-restart').click();
+        else if (id === 'restart') { tick(); $('#new-restart').click(); }
         else if (id === 'rules') $('#open-rules').click();
-        else if (id.indexOf('level:') === 0) startLevel(id.slice(6));
+        else if (id.indexOf('level:') === 0) { tick(); startLevel(id.slice(6)); }
     });
 
     // ------------------------------------------------------------------
@@ -139,6 +145,7 @@
     function sync() {
         if (quiet) return;
         syncSwipe();
+        if (NC.setButtons) syncButtonsSoon();
         var screen = body.dataset.screen || 'home';
         // a sheet or alert from the page covers the whole screen: no bars over it
         var modal = !!document.querySelector('dialog[open]:not(#dlg-settings)');
@@ -213,6 +220,24 @@
         resumeBtn.before(homeRow);
         homeRow.appendChild(resumeBtn);
         homeRow.appendChild(homeNew);
+        // Continue as the mockup's card: CONTINUE, the level large, then
+        // time and the rest; the game keeps writing "Level · time" in
+        // #resume-meta, which stays as the source
+        var metaSrc = $('#resume-meta');
+        if (metaSrc) {
+            var lvEl = document.createElement('span');
+            lvEl.className = 'resume__level';
+            var restEl = document.createElement('span');
+            restEl.className = 'resume__rest';
+            metaSrc.after(lvEl, restEl);
+            var splitMeta = function () {
+                var parts = metaSrc.textContent.split(' · ');
+                lvEl.textContent = parts.shift() || '';
+                restEl.textContent = parts.join(' · ');
+            };
+            splitMeta();
+            new MutationObserver(splitMeta).observe(metaSrc, { childList: true, characterData: true, subtree: true });
+        }
         var nameNew = function () { homeNew.setAttribute('aria-label', text('#home-new span')); };
         nameNew();
         document.addEventListener('langchange', function () { setTimeout(nameNew, 0); });
@@ -233,7 +258,7 @@
             actions: actions,
         }).then(function (r) {
             var i = r ? r.index : -1;
-            if (i >= 0 && i < levels.length) startLevel(levels[i].id);
+            if (i >= 0 && i < levels.length) { tick(); startLevel(levels[i].id); }
         });
     }, true);
 
@@ -326,6 +351,109 @@
         };
         makeSwitches();
         new MutationObserver(makeSwitches).observe($('#dlg-settings'), { childList: true, subtree: true });
+    }
+
+    // ------------------------------------------------------------------
+    // Round glass buttons over the page (home ?, back on Me sub-pages and
+    // Statistics, close and share on Win) are UIKit buttons from the plugin,
+    // so they get real Liquid Glass. The web buttons stay in place, invisible,
+    // as the source of the position and the click. Like a navigation bar's
+    // buttons they stay put while the page scrolls under them.
+    // ------------------------------------------------------------------
+    // Win: close (= Home) and share, as in the mockup
+    var winDlg = $('#dlg-win');
+    if (winDlg) {
+        var winTop = document.createElement('div');
+        winTop.className = 'win-top';
+        winTop.innerHTML =
+            '<button type="button" class="glass-btn win-close"></button>' +
+            '<button type="button" class="glass-btn win-share"></button>';
+        winDlg.prepend(winTop);
+        var labelWin = function () {
+            $('.win-close', winTop).setAttribute('aria-label', text('#win-home') || 'Home');
+            $('.win-share', winTop).setAttribute('aria-label', s('share'));
+        };
+        labelWin();
+        document.addEventListener('langchange', function () { setTimeout(labelWin, 0); });
+        $('.win-close', winTop).addEventListener('click', function () { $('#win-home').click(); });
+        $('.win-share', winTop).addEventListener('click', function () {
+            var rows = Array.prototype.map.call(winDlg.querySelectorAll('#win-list li'), function (li) {
+                return li.textContent.replace(/\s+/g, ' ').trim();
+            }).slice(0, 3);
+            var msg = 'Sudoku.\n' + rows.join(' · ') + '\n' + text('#win-score') + ' ' + (SN.g ? SN.g('points') : '');
+            var Share = Cap.Plugins.Share;
+            if (Share) Share.share({ text: msg.trim() }).catch(function () {});
+        });
+    }
+
+    var GLASS = [
+        { sel: '.home__help', symbol: 'questionmark' },
+        { sel: '.stats-back', symbol: 'chevron.backward' },
+        { sel: '.me-sub__back', symbol: 'chevron.backward' },
+        { sel: '.win-close', symbol: 'xmark' },
+        { sel: '.win-share', symbol: 'square.and.arrow.up' },
+    ];
+    var glassById = {};
+    var glassN = 0;
+    function topLayer() {
+        var open = document.querySelectorAll('dialog[open]');
+        if (open.length) return open[open.length - 1];
+        return $('.screen.active');
+    }
+    function scroller(n) {
+        var d = n.closest('dialog');
+        return d || document.scrollingElement || document.documentElement;
+    }
+    function syncButtons(hideOnly) {
+        if (swipe) return; // the plugin fades them while the page moves
+        var layer = topLayer();
+        var list = [];
+        GLASS.forEach(function (g) {
+            document.querySelectorAll(g.sel).forEach(function (b) {
+                if (!b.dataset.glass) {
+                    b.dataset.glass = 'g' + (++glassN);
+                    b.setAttribute('aria-hidden', 'true');
+                    b.tabIndex = -1;
+                    glassById[b.dataset.glass] = b;
+                }
+                if (!layer || !layer.contains(b) || !b.offsetParent) return;
+                var r = b.getBoundingClientRect();
+                if (!r.width) return;
+                var sc = scroller(b);
+                list.push({
+                    id: b.dataset.glass,
+                    symbol: g.symbol,
+                    label: b.getAttribute('aria-label') || b.title || '',
+                    x: Math.round(r.left),
+                    y: Math.round(r.top + (sc.scrollTop || 0)),
+                    size: Math.round(r.width),
+                });
+            });
+        });
+        if (hideOnly) {
+            // right away: only take away buttons that left; new ones wait
+            // until the screen or sheet has finished coming in
+            var now = {};
+            list.forEach(function (b) { now[b.id] = 1; });
+            list = shownButtons.filter(function (b) { return now[b.id]; });
+        }
+        if (!same('buttons', list)) NC.setButtons({ buttons: list });
+        shownButtons = list;
+    }
+    var shownButtons = [];
+    var buttonsTimer = 0;
+    function syncButtonsSoon() {
+        syncButtons(true);
+        clearTimeout(buttonsTimer);
+        buttonsTimer = setTimeout(syncButtons, 380);
+    }
+    if (NC.setButtons) {
+        root.classList.add('native-glass');
+        NC.addListener('buttonTap', function (e) {
+            var b = glassById[e.id];
+            if (b) b.click();
+        });
+        addEventListener('resize', syncButtonsSoon);
     }
 
     // ------------------------------------------------------------------

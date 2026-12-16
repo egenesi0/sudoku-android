@@ -1969,3 +1969,89 @@ html.native-chrome #dlg-settings.swipe-peek > .me-sub.swiping {
     min-height: 100%;
     padding: inherit;
 }
+
+/* Continue as the mockups' card: small-caps label, the level large in
+   Syne, time below, a round accent play button (ios.js splits the meta) */
+html.native-chrome .resume__meta { display: none; }
+html.native-chrome .home-row { align-items: center; }
+html.native-chrome .home-row .resume:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 18px 16px 18px 20px;
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+    color: var(--text);
+}
+html.native-chrome .resume .resume__label {
+    grid-row: 1;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+html.native-chrome .resume__level {
+    grid-row: 2;
+    font-family: var(--syne);
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+html.native-chrome .resume__rest { grid-row: 3; font-size: 0.9rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+html.native-chrome .resume .resume__arrow {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+html.native-chrome .resume .resume__arrow svg { width: 22px; height: 22px; margin-left: 3px; }
+html.native-chrome .home-row .resume:not([hidden]) + #home-new { width: 60px; min-height: 60px; height: 60px; }
+
+/* native glass buttons (ios.js + NativeChrome.setButtons) take the place
+   of the web ones, which stay for layout and clicks */
+html.native-glass .glass-btn[data-glass] { visibility: hidden; }
+
+/* Win: close and share at the top, as in the mockup */
+.win-top { display: none; }
+html.native-chrome #dlg-win .win-top { display: flex; justify-content: space-between; margin: 0 -6px 0.8rem; }
+
+/* ═══ 22. iOS SCREENS, as in the mockups (plan step 3) ═══════════════ */
+/* Win: the result list keeps its height; the page scrolls instead */
+html.native-chrome #win-list { flex: none; }
+/* Stats: the iOS 26 segmented control, a capsule with a capsule thumb */
+html.native-chrome .tabs { padding: 3px; border-radius: 999px; }
+html.native-chrome .tab { min-height: 32px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+/* sheets: the larger iOS 26 corner radius */
+html.native-chrome .sheet:not(.sheet--center):not(#dlg-settings) { border-radius: 38px 38px 0 0; }
+/* the hint's close and replay buttons as small glass circles */
+html.native-chrome .hint__close,
+html.native-chrome .hint__replay {
+    background: var(--glass);
+    border: 0.5px solid var(--glass-line);
+    color: var(--text);
+}
+/* Me: rows show their one-line description, as in the settings mockup */
+html.native-chrome .toggle__text small {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--sys);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--mid);
+}
+html.native-chrome .tab:not([aria-selected="true"]) { background: transparent; }
+/* Win: the small solved board fits its box (cells may shrink below their digit) */
+html.native-chrome .win-board { grid-template-columns: repeat(9, minmax(0, 1fr)); }

@@ -70,6 +70,30 @@ Reviewed in code on 2026-12-08 (no Mac, so nothing below has been *seen* yet).
 - [ ] Daily reminder: iOS asks for notification permission on first launch, the
       reminder arrives at the chosen time (Simulator works for this).
 
+## Native iOS chrome (Liquid Glass), Dec 2026
+
+Built in `ios/App/App/NativeChromePlugin.swift` (registered in `AppViewController`)
+and driven by `native/ios.js`. Target design: `docs/mockups/redesign/ios`.
+Seen so far only through TestFlight builds; the Linux preview (`PREVIEW=ios`) draws
+grey boxes in place of the native pieces.
+
+- [x] Tab bar is a real `UITabBar` (Play, Daily, Me), accent tint; Liquid Glass on iOS 26.
+      Seen on TestFlight 14.9.
+- [x] Play screen top bar is a `UINavigationBar`: back, pause and a ⋯ `UIMenu`
+      (New game levels, Restart, How to play). Seen on TestFlight 14.9.
+- [ ] Round glass buttons over the page (`setButtons`): home ?, back on Me sub-pages and
+      Statistics, close and share on Win. They stay put while the page scrolls under them.
+- [ ] Swipe from the left edge goes back (play, Me sub-pages, Statistics):
+      `UIScreenEdgePanGestureRecognizer` (`setSwipeBack`). WKWebView's own
+      back/forward swipe stays off, since the app routes with hashes.
+- [ ] Confirm boxes are `UIAlertController`; home New game is an action sheet.
+- [ ] Theme and Language open the system menu, reminder time the system picker,
+      toggles are WebKit's native switch (iOS 17.4+) in the accent.
+- [ ] Haptics only on tab changes and menu picks (and only with Haptics on).
+- [ ] VoiceOver reads every native button (labels come from the page's strings) and
+      skips the hidden web copies. Reduce Motion: native bars appear without fading.
+- [ ] iOS 15 to 25: same pieces, standard translucent look instead of glass.
+
 ## Done in code for App Store Connect
 
 - `PrivacyInfo.xcprivacy` (no tracking, no data collected; UserDefaults CA92.1 for
