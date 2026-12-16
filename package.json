@@ -3,14 +3,13 @@
   "version": "1.13.0",
   "license": "MIT",
   "private": true,
-  "description": "iOS and Android apps for the Sudoku web game, built with Capacitor",
+  "description": "Android app for the Sudoku web game, built with Capacitor",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-web.mjs",
     "sync": "npm run build && npx cap sync",
-    "ios": "npm run sync && npx cap open ios",
     "android": "npm run sync && npx cap open android",
-    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
+    "assets": "node scripts/make-assets.mjs && capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
@@ -19,7 +18,6 @@
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/haptics": "^8.0.2",
-    "@capacitor/ios": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.0",
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/share": "^8.0.3",

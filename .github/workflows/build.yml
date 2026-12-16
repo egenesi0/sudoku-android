@@ -1,7 +1,6 @@
 name: Build
 
-# Android debug APK on every push / PR; unsigned iOS Simulator build on main
-# (macOS minutes count 10x on private repos) or when started by hand.
+# Android debug APK on every push / PR. The iOS app lives in egenesi0/sudoku-ios.
 on:
   push:
     branches: ['**']   # tags are built by release.yml
@@ -38,28 +37,3 @@ jobs:
           name: sudoku-debug-apk
           path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
 
-  ios:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build && npx cap sync ios
-      - name: Build for the iOS Simulator (unsigned)
-        run: >
-          xcodebuild -project ios/App/App.xcodeproj -scheme App
-          -configuration Debug -sdk iphonesimulator
-          -destination 'generic/platform=iOS Simulator'
-          -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Zip the app
-        run: cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/Sudoku-simulator.zip" App.app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sudoku-ios-simulator
-          path: Sudoku-simulator.zip

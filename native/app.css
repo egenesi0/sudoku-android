@@ -1,13 +1,13 @@
 /* app.css — app-only styles, injected by scripts/build-web.mjs.
-   Everything is scoped to html[data-platform="ios"|"android"], so it can
-   never affect the website (which has data-platform="web").
+   Everything is scoped to html[data-platform="android"] (or
+   html[data-platform]), so it can never affect the website (which has
+   data-platform="web"). The iOS app is native: egenesi0/sudoku-ios.
    Keeps the design system (Syne headings, DM Mono labels/numbers, blue
-   accent, uppercase spaced labels, 01–06 rows) and adds each platform's
+   accent, uppercase spaced labels, 01–06 rows) and adds Android's
    native patterns. Markup hooks come from native/ui.js. */
 
-/* ═══ 0. BASICS (both platforms) ═════════════════════════════════════ */
+/* ═══ 0. BASICS ══════════════════════════════════════════════════════ */
 
-html[data-platform="ios"],
 html[data-platform="android"] {
     /* safe areas; --preview-* only exist in the desktop preview build */
     --st: max(env(safe-area-inset-top), var(--preview-top, 0px));
@@ -16,7 +16,6 @@ html[data-platform="android"] {
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
 }
-html[data-platform="ios"] body,
 html[data-platform="android"] body {
     overscroll-behavior: none;
     -webkit-user-select: none;
@@ -29,8 +28,6 @@ html[data-platform] [contenteditable="true"] {
     -webkit-user-select: text;
     user-select: text;
 }
-html[data-platform="ios"] img,
-html[data-platform="ios"] a,
 html[data-platform="android"] img,
 html[data-platform="android"] a {
     -webkit-user-drag: none;
@@ -41,7 +38,6 @@ html[data-platform="android"] a {
    from Slate's ten accents as Sudoku's one fixed accent, the system font
    for the interface (Syne stays for titles, the board and big numbers).
    The website keeps its own tokens; these exist only in the app. */
-html[data-platform="ios"],
 html[data-platform="android"] {
     --bg: #1b1b1b;
     --bg-raise: #262626;
@@ -71,7 +67,6 @@ html[data-platform="android"] {
     --mono: var(--sys); /* the interface is in the system font */
     color-scheme: dark;
 }
-html[data-platform="ios"][data-theme="light"],
 html[data-platform="android"][data-theme="light"] {
     --bg: #f0eee8;
     --bg-raise: #fbfaf7;
@@ -100,22 +95,6 @@ html[data-platform="android"][data-theme="light"] {
     --switch-off: #c9c6bf;
     color-scheme: light;
 }
-html[data-platform="ios"] {
-    --tab-space: calc(62px + max(var(--sb), 12px) + 12px);
-    --group-bg: var(--surface);
-    --group-line: var(--line);
-    /* Slate's glass recipe */
-    --glass: rgba(38, 38, 40, 0.72);
-    --glass-line: rgba(255, 255, 255, 0.16);
-    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
-    --ios-switch: var(--accent);
-    --radius-group: 14px;
-}
-html[data-platform="ios"][data-theme="light"] {
-    --glass: rgba(255, 255, 255, 0.78);
-    --glass-line: rgba(20, 24, 42, 0.08);
-    --glass-shadow: inset 0 1px 0 #ffffff, 0 8px 24px rgba(20, 24, 42, 0.1);
-}
 html[data-platform="android"] {
     --tab-space: calc(80px + var(--sb));
     /* Material 3 roles, from the neutrals and the accent */
@@ -135,45 +114,34 @@ html[data-platform="android"][data-theme="light"] {
 }
 
 /* the website's top nav and footer are replaced by tabs + headers */
-html[data-platform="ios"] .nav,
 html[data-platform="android"] .nav,
-html[data-platform="ios"] footer,
 html[data-platform="android"] footer {
     display: none;
 }
-html[data-platform="ios"] .app,
 html[data-platform="android"] .app {
     padding: calc(var(--st) + 1.2rem) var(--pad) calc(var(--tab-space) + 1.5rem);
 }
-html[data-platform="ios"] body[data-screen="play"] .app,
 html[data-platform="android"] body[data-screen="play"] .app {
     padding-top: calc(var(--st) + 64px);
     padding-bottom: calc(var(--sb) + 1rem);
 }
 /* home intro text and page ledes give way to native large titles */
-html[data-platform="ios"] .home__intro .lede,
 html[data-platform="android"] .home__intro .lede,
-html[data-platform="ios"] .page__head .lede,
 html[data-platform="android"] .page__head .lede {
     display: none;
 }
-html[data-platform="ios"] .title--page,
 html[data-platform="android"] .title--page {
     font-size: 2.6rem;
     margin-bottom: 1.2rem;
 }
-html[data-platform="ios"] .tag,
 html[data-platform="android"] .tag {
     margin-bottom: 0.6rem;
 }
 /* touch: no hover slide on rows */
-html[data-platform="ios"] .row::before,
 html[data-platform="android"] .row::before {
     display: none;
 }
-html[data-platform="ios"] .btn:hover,
 html[data-platform="android"] .btn:hover,
-html[data-platform="ios"] .resume:hover,
 html[data-platform="android"] .resume:hover {
     transform: none;
 }
@@ -199,7 +167,6 @@ html[data-platform="android"] .resume:hover {
 /* ═══ 1. TAB BAR ═════════════════════════════════════════════════════ */
 
 .tabbar { display: none; }
-html[data-platform="ios"] .tabbar,
 html[data-platform="android"] .tabbar {
     position: fixed;
     z-index: 400;
@@ -224,29 +191,6 @@ html[data-platform] body[data-screen="install"] .tabbar {
 .tabbar__icon svg { width: 24px; height: 24px; }
 .tabbar__item.active { color: var(--accent); }
 .tabbar__item:active .tabbar__icon { transform: scale(0.9); }
-
-/* iOS: floating glass capsule */
-html[data-platform="ios"] .tabbar {
-    left: 16px;
-    right: 16px;
-    bottom: max(calc(var(--sb) - 8px), 12px);
-    height: 62px;
-    padding: 4px;
-    border-radius: 31px;
-    background: var(--glass);
-    border: 0.5px solid var(--glass-line);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
-}
-html[data-platform="ios"] .tabbar__item {
-    border-radius: 27px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    transition: color 0.2s, background 0.3s var(--ease);
-}
-html[data-platform="ios"] .tabbar__item.active { background: var(--accent-md); }
 
 /* Android: Material 3 navigation bar with pill indicator */
 html[data-platform="android"] .tabbar {
@@ -301,12 +245,6 @@ html[data-platform] .glass-btn {
 }
 html[data-platform] .glass-btn svg { width: 22px; height: 22px; }
 html[data-platform] .glass-btn:active { transform: scale(0.9); }
-html[data-platform="ios"] .glass-btn {
-    background: var(--glass);
-    border: 0.5px solid var(--glass-line);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-}
 html[data-platform="android"] .glass-btn { width: 48px; height: 48px; }
 html[data-platform="android"] .glass-btn:active { background: var(--m3-container-highest); }
 
@@ -364,8 +302,6 @@ html[data-platform] .hud .pause-btn,
 html[data-platform] #play-new {
     display: none;
 }
-html[data-platform="ios"] .hud { grid-template-columns: 1fr 1fr; }
-html[data-platform="ios"] .hud > .hud__cell + .hud__cell { padding-left: 0; border-left: 0; }
 
 /* Android: HUD as chips */
 html[data-platform="android"] .hud {
@@ -396,7 +332,6 @@ html[data-platform="android"] .hud__label { margin: 0; font-size: 0.62rem; }
 html[data-platform="android"] .hud__val { font-family: var(--mono); font-size: 0.85rem; font-weight: 400; letter-spacing: 0; }
 
 /* tools + number pad */
-html[data-platform="ios"] .tool,
 html[data-platform="android"] .tool {
     background: var(--group-bg, var(--m3-container-high));
     border-radius: 14px;
@@ -409,14 +344,11 @@ html[data-platform="android"] .tool.on { background: var(--accent); color: var(-
 html[data-platform="android"] .tool.on span { display: inline; text-transform: none; letter-spacing: 0.02em; font-size: 0.8rem; }
 html[data-platform="android"] .tool .tool__badge { top: 2px; left: calc(50% + 6px); }
 html[data-platform="android"] #t-notes .tool__badge { display: none; }
-html[data-platform="ios"] .tool:hover,
 html[data-platform="android"] .tool:hover { background: var(--group-bg, var(--m3-container-high)); }
-html[data-platform="ios"] .num,
 html[data-platform="android"] .num {
     border: 0;
     background: transparent;
 }
-html[data-platform="ios"] .num:active,
 html[data-platform="android"] .num:active { background: var(--accent-lo); }
 
 /* ═══ 3. HOME: pills + lists ═══════════════════════════ */
@@ -443,14 +375,6 @@ html[data-platform] .row__arrow::before {
     border-width: 1.8px 1.8px 0 0;
     transform: rotate(45deg);
 }
-
-/* iOS: inset grouped list, hairlines inset past the index */
-html[data-platform="ios"] .rows {
-    background: var(--group-bg);
-    border-radius: var(--radius-group);
-    overflow: hidden;
-}
-html[data-platform="ios"] .rows li + li .row { box-shadow: inset 3.2rem 0 0 var(--group-bg), inset 0 0.5px 0 var(--group-line); }
 
 /* Android: segmented list cards — big outer corners, small inner ones */
 html[data-platform="android"] .rows { display: flex; flex-direction: column; gap: 3px; }
@@ -527,51 +451,9 @@ html[data-platform] .native-lang .native-check svg { width: 20px; height: 20px; 
 html[data-platform] .native-lang .row.is-current .native-check { opacity: 1; }
 html[data-platform] .native-lang .row.is-current .row__name { color: var(--accent); font-weight: 600; }
 html[data-platform] .native-lang .row.is-current .row__idx { background: var(--accent); color: var(--surface); }
-html[data-platform="ios"] .native-lang .row.is-current .row__idx { background: none; color: var(--accent); }
 html[data-platform] .native-lang .sheet__close:focus,
 html[data-platform] .native-lang .sheet__close:focus-visible,
 html[data-platform] .native-lang .row:focus-visible { outline: none; }
-
-/* iOS: inset grouped rows, coloured icon squares, one-line rows */
-html[data-platform="ios"] .toggles {
-    background: var(--group-bg);
-    border-radius: var(--radius-group);
-    overflow: hidden;
-}
-html[data-platform="ios"] .toggles li + li .toggle { box-shadow: inset 3.5rem 0 0 var(--group-bg), inset 0 0.5px 0 var(--group-line); }
-html[data-platform="ios"] .toggle__text small { display: none; }
-html[data-platform="ios"] .toggle__text > span { font-family: var(--sys); font-size: 1rem; }
-html[data-platform="ios"] .native-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    color: #fff;
-    background: #8e8e93;
-}
-html[data-platform="ios"] .native-icon[data-icon="autoCheck"] { background: #30b0c7; }
-html[data-platform="ios"] .native-icon[data-icon="mistakeLimit"] { background: #ff3b30; }
-html[data-platform="ios"] .native-icon[data-icon="highlightArea"] { background: #007aff; }
-html[data-platform="ios"] .native-icon[data-icon="highlightSame"] { background: #5856d6; }
-html[data-platform="ios"] .native-icon[data-icon="highlightDup"] { background: #ff2d55; }
-html[data-platform="ios"] .native-icon[data-icon="autoNotes"] { background: #ff9500; }
-html[data-platform="ios"] .native-icon[data-icon="timer"] { background: #8e8e93; }
-html[data-platform="ios"] .native-icon[data-icon="sound"] { background: #34c759; }
-html[data-platform="ios"] .native-icon[data-icon="haptics"] { background: #af52de; }
-html[data-platform="ios"] .native-icon[data-icon="appearance"] { background: #1c1c1e; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25); }
-html[data-platform="ios"] .native-icon[data-icon="language"] { background: #007aff; }
-
-/* iOS switch */
-html[data-platform="ios"] .switch { width: 51px; height: 31px; background: rgba(120, 120, 128, 0.32); }
-html[data-platform="ios"] .switch::after {
-    top: 2px;
-    left: 2px;
-    width: 27px;
-    height: 27px;
-    background: #fff;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
-}
-html[data-platform="ios"] .toggle input:checked + .switch { background: var(--ios-switch); }
-html[data-platform="ios"] .toggle input:checked + .switch::after { transform: translateX(20px); background: #fff; }
 
 /* Android: list cards with subtitles, outline icons, M3 switch with check */
 html[data-platform="android"] .toggles { display: flex; flex-direction: column; gap: 3px; }
@@ -608,36 +490,6 @@ html[data-platform="android"] .toggle input:checked + .switch::after {
 }
 
 /* ═══ 5. STATS: level picker ═════════════════════════════════════════ */
-
-/* iOS: segmented control */
-html[data-platform="ios"] .tabs {
-    gap: 0;
-    padding: 2px;
-    border-radius: 9px;
-    background: rgba(118, 118, 128, 0.2);
-    overflow: hidden;
-}
-html[data-platform="ios"] .tab {
-    flex: 1;
-    min-width: 0;
-    min-height: 30px;
-    padding: 0 2px;
-    border: 0;
-    border-radius: 7px;
-    font-family: var(--sys);
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-html[data-platform="ios"] .tab[aria-selected="true"] {
-    background: #636366;
-    color: #fff;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-}
-html[data-platform="ios"][data-theme="light"] .tab[aria-selected="true"] { background: #fff; color: var(--text); }
 
 /* Android: filter chips with a check icon when selected */
 html[data-platform="android"] .tabs { gap: 8px; }
@@ -679,9 +531,7 @@ html[data-platform] .stat-list:not(.stat-list--compact) {
 html[data-platform] .stat-list:not(.stat-list--compact) li:last-child { border-bottom: 0; }
 
 /* daily */
-html[data-platform="ios"] .cal { background: var(--group-bg); border: 0; border-radius: 20px; }
 html[data-platform="android"] .cal { background: var(--m3-container); border: 0; border-radius: 28px; }
-html[data-platform="ios"] .day-card { border: 0; padding: 1.2rem; border-radius: 20px; background: var(--group-bg); }
 html[data-platform] .day-card .label { margin-top: 0; }
 html[data-platform="android"] .day-card {
     border: 0;
@@ -707,7 +557,6 @@ html[data-platform] .sheet:not(.sheet--center):not(#dlg-settings)::before {
     border-radius: 3px;
     background: var(--line-hi);
 }
-html[data-platform="ios"] .sheet:not(.sheet--center) { border-radius: 26px 26px 0 0; }
 html[data-platform="android"] .sheet:not(.sheet--center) { border-radius: 28px 28px 0 0; }
 html[data-platform="android"] .sheet:not(.sheet--center):not(#dlg-settings)::before { width: 32px; height: 4px; background: var(--m3-outline); opacity: 0.5; }
 /* no grab handle on any menu: the web's [data-popup] handle (web/css/style.css) and the sheet handle above are both hidden */
@@ -761,7 +610,6 @@ html[data-platform] .native-hint .tag { margin: 0 0 0.3rem; color: var(--gold); 
 .hint__replay svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html[data-platform="android"] .hint__replay { right: var(--pad); }
 .hint__icon { display: none; }
-html[data-platform="ios"] .hint__show { border: 0; background: var(--line-hi); }
 
 html[data-platform="android"] .hint__close { display: none; }
 html[data-platform="android"] .native-hint { display: none; }
@@ -849,7 +697,6 @@ html[data-platform] #stats-list { display: none; }
 .ns-val { font-family: var(--syne); font-weight: 700; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.02em; margin-top: 0.55rem; font-variant-numeric: tabular-nums; }
 .ns-sub { font-size: 0.66rem; color: var(--mid); line-height: 1.4; margin-top: 0.2rem; }
 .ns-flame { font-size: 1.2rem; }
-html[data-platform="ios"] .ns-score .ns-val { color: var(--accent); }
 html[data-platform="android"] .ns-card { border-radius: 24px; }
 html[data-platform="android"] .ns-score { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html[data-platform="android"] .ns-streak { background: var(--m3-tertiary-container); }
@@ -889,7 +736,6 @@ html[data-platform] .day-card__level,
 html[data-platform] .day-card__status { position: relative; }
 html[data-platform] .day-card__status { color: inherit; opacity: 0.75; font-size: 0.8rem; }
 html[data-platform] #day-play { position: relative; width: 100%; min-height: 52px; margin-top: 1rem; font-family: var(--sys); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
-html[data-platform="ios"] .day-card { border-radius: 22px; padding: 1.2rem 1.2rem 1.1rem; }
 html[data-platform="android"] .day-card { padding: 1.3rem 1.3rem 1.2rem; }
 html[data-platform="android"] #day-play { width: auto; padding: 0 2rem; }
 /* M3 expressive: a soft shape in the corner of the hero card */
@@ -988,7 +834,6 @@ html[data-platform] #dlg-win .actions--stack {
 html[data-platform] #dlg-win .actions .btn { min-height: 54px; font-family: var(--sys); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 html[data-platform] #win-home { order: -1; flex: 1; width: auto; }
 html[data-platform] #win-next { flex: 2; width: auto; }
-html[data-platform="ios"] #win-home { border: 0; background: var(--line-hi); }
 html[data-platform="android"] #win-home { border: 0; background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html[data-platform] .day-card #day-date { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.66rem; }
 /* win: buttons stay pinned at the bottom while the result scrolls */
@@ -1019,7 +864,6 @@ html[data-platform] .ns-chart { grid-column: 1 / -1; padding: 16px; }
 @keyframes bar-up { from { transform: scaleY(0); } }
 
 /* settings: Ko-fi link */
-html[data-platform="ios"] .native-icon[data-icon="kofi"] { background: #ff5e5b; }
 html[data-platform] .native-external svg { width: 16px; height: 16px; }
 html[data-platform="android"] .native-support .native-chevron { display: grid; }
 html[data-platform] #set-kofi { color: inherit; text-decoration: none; }
@@ -1173,10 +1017,9 @@ html[data-platform] .tool .tool__badge {
 html[data-platform] .num__d { color: var(--accent); }
 html[data-platform] .num.locked { border-radius: 14px; }
 
-/* settings: section labels in the accent; iOS icon squares in the accent */
+/* settings: section labels in the accent */
 html[data-platform] #dlg-settings .label,
 html[data-platform] .native-label { color: var(--accent); }
-html[data-platform="ios"] .native-icon[data-icon] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 
 /* stats: best time on a gold tint (records are gold, as in Color) */
 html[data-platform] .native-stats .ns-card:nth-child(2) { background: var(--gold-lo); }
@@ -1213,7 +1056,6 @@ html[data-platform="android"] .day-card { border-radius: 24px; }
 html[data-platform="android"] .day-card::after { display: none; }
 html[data-platform] .day-card.is-today .day-card__hero { color: var(--text); }
 html[data-platform] .cal { border: 0; border-radius: 24px; background: var(--surface); }
-html[data-platform="ios"] .cal { border-radius: 18px; }
 html[data-platform] .day { border-radius: 12px; }
 html[data-platform] .day.done { background: var(--accent-md); color: var(--text); }
 html[data-platform] .day.today { background: var(--accent); color: var(--accent-ink); font-weight: 700; box-shadow: none; }
@@ -1271,9 +1113,6 @@ html[data-platform] #win-list li {
 }
 html[data-platform="android"] #win-list li:first-child { border-radius: 20px 20px 6px 6px; }
 html[data-platform="android"] #win-list li:last-child { border-radius: 6px 6px 20px 20px; }
-html[data-platform="ios"] #win-list { gap: 0; border-radius: 14px; overflow: hidden; }
-html[data-platform="ios"] #win-list li { border-radius: 0; }
-html[data-platform="ios"] #win-list li + li { box-shadow: inset 0 1px 0 var(--line); }
 html[data-platform] #win-list li::before {
     display: grid;
     place-items: center;
@@ -1295,40 +1134,6 @@ html[data-platform] .win-board {
     border-radius: 12px;
     background: var(--surface);
 }
-
-/* iOS, as in the approved iOS mockups: the same chips and labelled tools
-   as Android, with iOS radii; no hairline under the header */
-html[data-platform="ios"] .hud {
-    display: flex;
-    gap: 8px;
-    border: 0;
-    margin-bottom: 0.8rem;
-}
-html[data-platform="ios"] .hud__cell,
-html[data-platform="ios"] .hud__cell + .hud__cell {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--surface);
-}
-html[data-platform="ios"] #hud-mistakes-cell { background: var(--warn-lo); color: var(--on-warn); }
-html[data-platform="ios"] #hud-mistakes-cell .hud__label { color: inherit; }
-html[data-platform="ios"] .hud__cell--end { margin-left: auto; }
-html[data-platform="ios"] .hud__label { margin: 0; font-size: 0.62rem; }
-html[data-platform="ios"] .hud__val { font-family: var(--syne); font-weight: 700; font-size: 1rem; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-html[data-platform="ios"] .tool { border-radius: 16px; background: var(--surface); }
-html[data-platform="ios"] .tool span { font-size: 0.75rem; letter-spacing: 0; text-transform: none; color: var(--mid); }
-html[data-platform="ios"] .tool.on { background: var(--accent); color: var(--accent-ink); }
-html[data-platform="ios"] .tool.on span { color: inherit; }
-html[data-platform="ios"] #t-notes .tool__badge { display: none; }
-html[data-platform="ios"] body[data-screen="play"] .playbar { border-bottom: 0; box-shadow: none; }
-html[data-platform="ios"] .hint__actions .btn,
-html[data-platform="ios"] #dlg-win .actions .btn { border-radius: 14px; }
-html[data-platform="ios"] .ns-score .ns-val { color: var(--text); }
 
 /* ═══ 15. HOME PILLS + "SELECT DIFFICULTY" CARD (web game 2026-11) ═════
    The website's home: Continue and New game are pills (light in the dark
@@ -1359,7 +1164,6 @@ html[data-platform] .diff {
     background: var(--surface);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
-html[data-platform="ios"] .diff { border-radius: 22px; }
 html[data-platform] .diff::backdrop { background: rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 html[data-platform][data-theme="light"] .diff::backdrop { background: rgba(240, 238, 232, 0.55); }
 html[data-platform] .diff .sheet__head { padding: 0 6px; margin-bottom: 0.2rem; }
@@ -1380,10 +1184,6 @@ html[data-platform] .diff .row {
 html[data-platform] .diff .row:hover { padding-left: 12px; background: var(--surface-2); }
 html[data-platform] .diff .diff__list li:first-child .row { border-radius: 20px 20px 6px 6px; }
 html[data-platform] .diff .diff__list li:last-child .row { border-radius: 6px 6px 20px 20px; }
-html[data-platform="ios"] .diff .diff__list { gap: 0; border-radius: 14px; overflow: hidden; }
-html[data-platform="ios"] .diff .row,
-html[data-platform="ios"] .diff .diff__list li .row { border-radius: 0; }
-html[data-platform="ios"] .diff .diff__list li + li .row { box-shadow: inset 0 1px 0 var(--line); }
 html[data-platform] .diff .row__idx {
     display: grid;
     place-items: center;
@@ -1394,7 +1194,6 @@ html[data-platform] .diff .row__idx {
     font-size: 0.66rem;
     color: var(--mid);
 }
-html[data-platform="ios"] .diff .row__idx { background: none; color: var(--dim); }
 html[data-platform] .diff .row__meta { display: block; font-size: 0.8rem; color: var(--mid); font-variant-numeric: tabular-nums; }
 html[data-platform] .diff .row__name { font-family: var(--sys); font-size: 1rem; font-weight: 500; }
 html[data-platform] .diff .row__arrow,
@@ -1465,7 +1264,6 @@ html[data-platform] .me-card {
     text-align: left;
     transition: transform 0.2s var(--ease);
 }
-html[data-platform="ios"] .me-card { border-radius: 20px; }
 html[data-platform] .me-card:active { transform: scale(0.98); }
 html[data-platform] .me-card__art { flex: none; display: grid; place-items: center; width: 60px; height: 60px; }
 html[data-platform] .me-card__art .medal { width: 60px; height: 60px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25)); }
@@ -1503,7 +1301,6 @@ html[data-platform] .tcard {
     animation: up 0.5s var(--ease) both;
     animation-delay: calc(var(--k, 0) * 50ms);
 }
-html[data-platform="ios"] .tcard { border-radius: 18px; }
 html[data-platform] .tcard .medal { width: 84px; height: 84px; margin-bottom: 8px; }
 html[data-platform] .tcard.is-earned .medal { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3)); }
 html[data-platform] .tcard:not(.is-earned) .medal { opacity: 0.75; }
@@ -1541,7 +1338,6 @@ html[data-platform] .trophy-new[open] {
     text-align: center;
     animation: pop-in 0.5s var(--spring);
 }
-html[data-platform="ios"] .trophy-new[open] { border-radius: 22px; }
 html[data-platform] .trophy-new.closing { animation: diff-out 0.2s var(--ease) forwards; }
 html[data-platform] .trophy-new::backdrop { background: rgba(0, 0, 0, 0.5); }
 html[data-platform] .trophy-new__medal .medal {
@@ -1578,7 +1374,6 @@ html[data-platform] .time-grid button {
     font-variant-numeric: tabular-nums;
     animation: up 0.4s var(--ease) both;
 }
-html[data-platform="ios"] .time-grid button { border-radius: 10px; }
 html[data-platform] .time-grid button.is-current { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 html[data-platform] .time-grid button:focus-visible { outline: none; }
 
@@ -1836,163 +1631,3 @@ html[data-platform] .home-bg__board text {
     text-anchor: middle;
     dominant-baseline: central;
 }
-
-/* ═══ 20. iOS: REAL UIKIT CHROME + SYSTEM LOOK (native/ios.js) ═══════
-   The tab bar and the play screen's bar are UIKit (NativeChromePlugin,
-   Liquid Glass on iOS 26); ui.js's web versions stay in the page, hidden.
-   Everything else takes the system look: SF Pro text, SF Rounded digits,
-   grouped lists, system switches, menus and pickers. Only iOS. */
-
-html.native-chrome .tabbar,
-html.native-chrome body[data-screen] .playbar { display: none !important; }
-html.native-chrome { --tab-space: calc(var(--native-tab-h, 83px) + 4px); }
-html.native-chrome body[data-screen="play"] .app { padding-top: calc(var(--st) + var(--native-top-h, 44px) + 12px); }
-/* Select difficulty, driven from the native "more" menu, never shows */
-html.quiet-new #dlg-new { visibility: hidden !important; animation: none !important; }
-html.quiet-new #dlg-new::backdrop { background: transparent !important; animation: none !important; }
-
-/* type: SF Pro everywhere (the website's Syne stays only in the logo),
-   SF Rounded for the numbers you play with */
-html[data-platform="ios"] {
-    --syne: -apple-system, "SF Pro Display", system-ui, sans-serif;
-    --rounded: ui-rounded, -apple-system, system-ui, sans-serif;
-    font-family: var(--sys);
-}
-html[data-platform="ios"] .home__intro .title { font-family: "Syne", var(--sys); }
-html[data-platform="ios"] .cell,
-html[data-platform="ios"] .num__d,
-html[data-platform="ios"] .hud__val,
-html[data-platform="ios"] .ns-val,
-html[data-platform="ios"] .ns-big,
-html[data-platform="ios"] .ns-ring span,
-html[data-platform="ios"] .stat-list b,
-html[data-platform="ios"] .rules-demo span {
-    font-family: var(--rounded);
-    letter-spacing: 0;
-}
-html[data-platform="ios"] .cell { font-weight: 500; }
-html[data-platform="ios"] .num__d { font-weight: 400; }
-html[data-platform="ios"] .notes-mode .num__d { font-family: var(--rounded); }
-/* large titles: 34pt bold, as UINavigationBar's */
-html[data-platform="ios"] .title--page,
-html[data-platform="ios"] #dlg-settings .sheet__head h2 {
-    font-family: var(--sys);
-    font-size: 34px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.01em;
-}
-html[data-platform="ios"] .sheet__head h2,
-html[data-platform="ios"] .result__title,
-html[data-platform="ios"] .hint__title,
-html[data-platform="ios"] .row__name { letter-spacing: 0; }
-/* section headers of grouped lists: footnote, secondary, no tracking */
-html[data-platform="ios"] .label,
-html[data-platform="ios"] #dlg-settings .label,
-html[data-platform="ios"] .native-label {
-    font-family: var(--sys);
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: uppercase;
-    color: var(--mid);
-}
-html[data-platform="ios"] .native-label { margin: 1.8rem 0 0.45rem 1rem; }
-html[data-platform="ios"] .tag { font-family: var(--sys); letter-spacing: 0.02em; }
-
-/* grouped list rows: 17pt body, 44pt minimum */
-html[data-platform="ios"] .toggle,
-html[data-platform="ios"] .row { min-height: 48px; }
-html[data-platform="ios"] .toggle__text > span,
-html[data-platform="ios"] .row__name { font-size: 17px; font-weight: 400; }
-html[data-platform="ios"] .native-value { font-size: 17px; color: var(--mid); }
-html[data-platform="ios"] .native-chevron { color: var(--dim); opacity: 0.7; }
-html[data-platform="ios"] .native-chevron svg { width: 14px; height: 14px; stroke-width: 2.6; }
-html[data-platform="ios"] .toggle:active,
-html[data-platform="ios"] .row:active { background: var(--line); }
-
-/* system switch (WebKit's UISwitch look, iOS 17.4+): the web switch goes */
-html.native-switch .toggle .switch { display: none; }
-html.native-switch .toggle input[switch] {
-    position: static;
-    opacity: 1;
-    pointer-events: auto;
-    flex: none;
-    margin: 0;
-    color: #34c759;
-    accent-color: #34c759;
-}
-
-/* a transparent <select> / <input type="time"> over a row: tapping the row
-   opens the system menu or time picker right there */
-html[data-platform="ios"] .native-overlay { position: relative; }
-html[data-platform="ios"] .native-overlay__control {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    font-size: 16px; /* no zoom on focus */
-    -webkit-appearance: none;
-    appearance: none;
-    cursor: pointer;
-}
-
-/* home: Continue as the prominent button, New game as the plain one */
-html[data-platform="ios"] .resume,
-html[data-platform="ios"] #home-new {
-    border-radius: 999px;
-    box-shadow: none;
-}
-html[data-platform="ios"] .resume {
-    background: var(--accent);
-    color: var(--accent-ink);
-}
-html[data-platform="ios"] .resume .resume__meta { color: inherit; opacity: 0.75; }
-html[data-platform="ios"] .pill-action#home-new {
-    min-height: 56px;
-    background: var(--line-hi);
-    color: var(--text);
-}
-html[data-platform="ios"] .home:has(.resume[hidden]) .pill-action#home-new {
-    background: var(--accent);
-    color: var(--accent-ink);
-}
-html[data-platform="ios"] .resume:active,
-html[data-platform="ios"] #home-new:active { opacity: 0.7; transform: none; }
-
-/* play: mistakes and time as plain labels, not coloured chips */
-html[data-platform="ios"] .hud { gap: 0; margin-bottom: 0.5rem; }
-html[data-platform="ios"] .hud__cell,
-html[data-platform="ios"] .hud__cell + .hud__cell,
-html[data-platform="ios"] #hud-mistakes-cell {
-    height: auto;
-    padding: 0 4px;
-    gap: 6px;
-    border-radius: 0;
-    background: none;
-    color: var(--text);
-}
-html[data-platform="ios"] .hud__label,
-html[data-platform="ios"] #hud-mistakes-cell .hud__label {
-    font-family: var(--sys);
-    font-size: 15px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--mid);
-}
-html[data-platform="ios"] .hud__val { font-size: 17px; font-weight: 600; }
-/* tools: icon over a caption, no tiles, like a toolbar */
-html[data-platform="ios"] .tool,
-html[data-platform="ios"] .tool:hover { background: none; }
-html[data-platform="ios"] .tool span { font-size: 12px; }
-html[data-platform="ios"] .tool.on { background: var(--accent-md); color: var(--accent); }
-html[data-platform="ios"] .tool:active { background: var(--line); }
-
-/* centred alerts and cards: iOS 26 corner radius */
-html[data-platform="ios"] .sheet--center { border-radius: 34px; }
-html[data-platform="ios"] .sheet:not(.sheet--center):not(#dlg-settings) { border-radius: 34px 34px 0 0; }
-html[data-platform="ios"] .btn { font-family: var(--sys); letter-spacing: 0; text-transform: none; border-radius: 999px; }
