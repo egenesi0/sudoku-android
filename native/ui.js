@@ -1,7 +1,7 @@
 // ui.js — native-only markup hooks for the app (Phase 5 design pass).
 // Runs (defer) after the page is parsed and before the game module, only
-// inside the iOS/Android app. Everything it adds is styled by native/app.css
-// under html[data-platform="ios"|"android"]; the website never loads it.
+// inside the Android app. Everything it adds is styled by native/app.css
+// under html[data-platform="android"]; the website never loads it.
 //
 // It adds:
 //   - a bottom tab bar: Play · Daily · Stats · Settings
@@ -604,21 +604,6 @@
         });
     }
     new MutationObserver(decorateLevels).observe(levelList, { childList: true });
-    // for native/ios.js: the levels as Select difficulty shows them
-    window.SudokuNative.levels = function () {
-        var t = trophies();
-        return LEVELS.map(function (lv) {
-            var need = UNLOCK[lv];
-            var open = isOpen(lv, t);
-            return {
-                id: lv,
-                name: levelLabel(lv),
-                open: open,
-                need: open || !need ? '' : fmt('nOfM', { n: num(Math.min(winsOn(need[0]), need[1])), m: num(need[1]) }) + ' · ' + levelLabel(need[0]),
-            };
-        });
-    };
-    window.SudokuNative.str = s;
     levelList.addEventListener('click', function (e) {
         var row = e.target.closest('.row.is-locked');
         if (!row) return;
@@ -1512,15 +1497,6 @@
             col.addEventListener('scroll', function () { markWheel(col); }, { passive: true });
         });
         function closeTime() { window.closePopup(timeSheet); }
-        // for native/ios.js, which uses the system time picker instead of the wheels
-        window.SudokuNative.reminderTime = function () { return { hour: hour(), minute: minute() }; };
-        window.SudokuNative.setReminderTime = function (h, m) {
-            store().setItem(K.hour, String(h));
-            store().setItem(K.minute, String(m));
-            if (!dailyBox.checked) { dailyBox.checked = true; store().setItem(K.daily, '1'); }
-            reschedule();
-            render();
-        };
         $('#set-ntime', group).addEventListener('click', function () {
             $('#ntime-title', timeSheet).textContent = s('reminderTime');
             $('[data-time-done]', timeSheet).textContent = s('done');

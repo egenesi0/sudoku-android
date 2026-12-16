@@ -2,13 +2,6 @@
 node_modules/
 www/
 
-# iOS
-ios/App/Pods/
-ios/App/output/
-ios/DerivedData/
-*.xcuserstate
-xcuserdata/
-
 # Android / Gradle
 android/.gradle/
 android/build/

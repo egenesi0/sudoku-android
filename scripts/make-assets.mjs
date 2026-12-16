@@ -1,5 +1,5 @@
 // Builds the source images in assets/ that `npx capacitor-assets generate`
-// turns into every iOS/Android icon and splash size, and the Android 12+
+// turns into every Android icon and splash size, and the Android 12+
 // splash icon. Everything is drawn by scripts/icon.mjs (one sudoku box with
 // a selected 7), so icon, adaptive icon and splash always match.
 // Run: npm run assets   (needs headless Chrome, see CHROME in scripts/icon.mjs)
@@ -20,7 +20,7 @@ await mkdir(tmp, { recursive: true });
 // the app's backgrounds (native/app.css): warm paper and dark grey
 const BG = { light: '#f0eee8', dark: '#1b1b1b' };
 
-// iOS + legacy Android: the full icon, white tile
+// legacy Android: the full icon, white tile
 await renderIcon({ theme: 'light', size: 1024, file: join(out, 'icon-only.png') });
 
 // Android adaptive: white behind, the drawing in front; capacitor-assets
@@ -28,7 +28,7 @@ await renderIcon({ theme: 'light', size: 1024, file: join(out, 'icon-only.png') 
 await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } }).png().toFile(join(out, 'icon-background.png'));
 await renderIcon({ theme: 'light', size: 1024, background: false, file: join(out, 'icon-foreground.png') });
 
-// Splash (iOS and Android before 12): the drawing on the app background,
+// Splash (Android before 12): the drawing on the app background,
 // about a third of the short side of the largest iPad
 for (const [theme, bg, file] of [['paper', BG.light, 'splash.png'], ['dark', BG.dark, 'splash-dark.png']]) {
   const mark = await renderIcon({ theme, size: 1024, background: false, file: join(tmp, `${theme}.png`) });

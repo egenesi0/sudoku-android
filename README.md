@@ -1,12 +1,20 @@
-# sudoku-app
+# Sudoku for Android
 
-iOS and Android apps for [sudoku-game](https://github.com/egenesi0/sudoku-game), built with Capacitor.
+The Android app of [Sudoku](https://sudoku.egenesio.com), built with Capacitor around the web game [sudoku-game](https://github.com/egenesi0/sudoku-game).
 The game itself lives in the `web/` submodule and is never edited from here.
+
+| Platform | Repo | How |
+|---|---|---|
+| Web | [egenesi0/sudoku-game](https://github.com/egenesi0/sudoku-game) | the game, on GitHub Pages |
+| Android | this repo | Capacitor wrapper around `web/`, released as APK (GitHub) and AAB (Google Play) |
+| iOS | [egenesi0/sudoku-ios](https://github.com/egenesi0/sudoku-ios) | native SwiftUI app with a Swift port of the engine, checked against the web game's test vectors |
+
+The iOS build that used to live here (Capacitor, TestFlight workflow) was removed when the native app started; it is in the history up to [PR 19](https://github.com/egenesi0/sudoku-mobile/pull/19).
 
 ## Setup
 
 ```bash
-git clone --recurse-submodules <this repo>
+git clone --recurse-submodules https://github.com/egenesi0/sudoku-mobile.git
 npm ci
 ```
 
@@ -15,11 +23,10 @@ npm ci
 | Command | What it does |
 |---|---|
 | `npm run build` | copies the game from `web/` into `www/` and injects `native/` |
-| `npm run sync` | build + `cap sync` (copies into the native projects) |
+| `npm run sync` | build + `cap sync` (copies into the Android project) |
 | `npm run android` | sync + open Android Studio |
-| `npm run ios` | sync + open Xcode (macOS only) |
 | `WEB_DIR=../sudoku-game npm run sync` | build from a local, unpushed web checkout |
-| `PREVIEW=ios npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
+| `PREVIEW=android npm run build` | app UI in a desktop browser with a fake Capacitor (`python3 -m http.server -d www`); run `npm run build` again before syncing |
 | `npm run assets` | regenerate all icons and splash screens from `scripts/icon.mjs` (one sudoku box with a selected 7; needs headless Chrome) |
 
 Update the game: `git submodule update --remote web && git add web && git commit`.
@@ -28,24 +35,23 @@ Update the game: `git submodule update --remote web && git add web && git commit
 
 - `web/` — the game (submodule, public repo)
 - `native/bridge.js` — storage (Preferences), haptics, pause on background, Android back button, status bar, splash
-- `native/ui.js` — app-only markup hooks: tab bar, play header, Settings as a page (haptics, appearance, language rows)
-- `native/app.css` — app-only CSS (iOS + Android look, no selection/callout/overscroll), scoped to `html[data-platform="ios|android"]`
+- `native/ui.js` — app-only markup hooks: tab bar, play header, Me tab, trophies, reminders, onboarding, export/import, in-app updates
+- `native/app.css` — app-only CSS (Material 3 look, no selection/callout/overscroll), scoped to `html[data-platform="android"]`
 - `scripts/build-web.mjs` — the copy step (no bundler)
-- `android/`, `ios/` — generated native projects (committed)
-- `docs/IOS-TODO.md` — what's needed to build and test on iOS
-- `docs/mockups/redesign/` — the approved 2.0 design (family style of Slate, Color, Palette) and icon; `src/` regenerates them
+- `android/` — the generated Android project (committed)
+- `docs/mockups/redesign/` — the approved 2.0 design (family style of Slate, Color, Palette) and icon; `src/` regenerates them. The iOS mockups moved to sudoku-ios.
 - `docs/mockups/websync/`, `docs/mockups/icon-v2/` — the home with pills and the "Select difficulty" card; the icon directions (E chosen)
 - `store/` — Play listing text and graphics; `store/src/capture.sh` + `make.mjs` rebuild them
 - `docs/PLAY-CONSOLE.md` — publishing on Google Play
-- `.github/workflows/` — `build.yml` (debug APK + iOS Simulator build), `release.yml` (signed APK/AAB on a `v*` tag)
+- `.github/workflows/` — `build.yml` (debug APK on every push), `release.yml` (signed APK/AAB on a `v*` tag)
 
-## Releasing Android
+## Releasing
 
-1. Bump `versionCode` / `versionName` in `android/app/build.gradle`.
+1. Bump `versionCode` / `versionName` in `android/app/build.gradle`, and `package.json` to match.
 2. Commit, then `git tag v1.2 && git push origin main v1.2`.
 3. The Release workflow signs with the upload key (repo secrets), checks that the version matches the tag, and publishes `sudoku-v1.2` with the APK, the AAB and checksums. Upload the AAB to Play Console (Play App Signing).
 
-Two Android flavors: `github` (the release APK; checks this repo's latest release and installs updates in the app, after a SHA-256 check) and `play` (the AAB for Google Play, with no self-update code or install permission).
+Two flavors: `github` (the release APK; checks this repo's latest release and installs updates in the app, after a SHA-256 check) and `play` (the AAB for Google Play, with no self-update code or install permission).
 
 Local signed build: copy `android/keystore.properties.example` to `android/keystore.properties` (git-ignored), fill in the password, then `cd android && ./gradlew assembleGithubRelease bundlePlayRelease`.
 

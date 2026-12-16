@@ -138,7 +138,7 @@ Once production access is granted:
 
 ## 9. Every later release
 
-1. Bump `versionCode` (it must be higher than any version ever uploaded) and `versionName` in `android/app/build.gradle`. Bump the iOS fields and `package.json` as well, for consistency.
+1. Bump `versionCode` (it must be higher than any version ever uploaded) and `versionName` in `android/app/build.gradle`. Bump `package.json` as well, for consistency.
 2. Commit, then `git tag vX.Y && git push origin main vX.Y`. The Release workflow publishes `sudoku-vX.Y` with the signed AAB.
 3. Play Console → the track you want → **Create new release** → upload `sudoku-vX.Y.aab` → notes → rollout.
 
