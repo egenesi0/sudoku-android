@@ -56,40 +56,39 @@
             setTimeout(function () { emit('layout', { tabBar: 83, topBar: 44 }); }, 0);
         };
         var show = function (el, v) { if (v !== undefined) el.style.display = v ? 'flex' : 'none'; };
-        window.Capacitor.isPluginAvailable = function (n) { return n === 'NativeChrome'; };
-        window.Capacitor.registerPlugin = function () {
-            return {
-                addListener: function (e, fn) { (nc[e] = nc[e] || []).push(fn); return ok({ remove: function () {} }); },
-                setAppearance: function () { return ok(); },
-                setTabs: function (o) {
-                    ready();
-                    tab.innerHTML = '';
-                    o.tabs.forEach(function (t) {
-                        var b = document.createElement('button');
-                        b.textContent = t.title;
-                        b.dataset.id = t.id;
-                        b.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:8px';
-                        b.onclick = function () { emit('tabSelected', { id: t.id }); };
-                        tab.appendChild(b);
-                    });
-                    return ok();
-                },
-                setTabBar: function (o) {
-                    ready();
-                    show(tab, o.visible);
-                    if (o.selected) tab.querySelectorAll('button').forEach(function (b) { b.style.color = b.dataset.id === o.selected ? '#8fa8ff' : ''; });
-                    return ok();
-                },
-                setTopBar: function (o) {
-                    ready();
-                    show(top, o.visible);
-                    top.innerHTML = '<span>&lsaquo;</span><span style="text-align:center">' + (o.title || '') + '<br><small>' + (o.subtitle || '') + '</small></span><span>' + (o.paused ? '&#9654;' : '&#10073;&#10073;') + ' &middot;&middot;&middot;</span>';
-                    console.log('[native] topBar', JSON.stringify(o.menu || {}));
-                    return ok();
-                },
-                alert: function (o) { console.log('[native] alert', JSON.stringify(o)); return ok({ index: 0 }); },
-                actionSheet: function (o) { console.log('[native] actionSheet', JSON.stringify(o)); return ok({ index: -1 }); },
-            };
+        // like the app's native-bridge.js: plugins live on Capacitor.Plugins only
+        // (no registerPlugin / isPluginAvailable here, so a call to them fails as in the app)
+        window.Capacitor.Plugins.NativeChrome = {
+            addListener: function (e, fn) { (nc[e] = nc[e] || []).push(fn); return ok({ remove: function () {} }); },
+            setAppearance: function () { return ok(); },
+            setTabs: function (o) {
+                ready();
+                tab.innerHTML = '';
+                o.tabs.forEach(function (t) {
+                    var b = document.createElement('button');
+                    b.textContent = t.title;
+                    b.dataset.id = t.id;
+                    b.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:8px';
+                    b.onclick = function () { emit('tabSelected', { id: t.id }); };
+                    tab.appendChild(b);
+                });
+                return ok();
+            },
+            setTabBar: function (o) {
+                ready();
+                show(tab, o.visible);
+                if (o.selected) tab.querySelectorAll('button').forEach(function (b) { b.style.color = b.dataset.id === o.selected ? '#8fa8ff' : ''; });
+                return ok();
+            },
+            setTopBar: function (o) {
+                ready();
+                show(top, o.visible);
+                top.innerHTML = '<span>&lsaquo;</span><span style="text-align:center">' + (o.title || '') + '<br><small>' + (o.subtitle || '') + '</small></span><span>' + (o.paused ? '&#9654;' : '&#10073;&#10073;') + ' &middot;&middot;&middot;</span>';
+                console.log('[native] topBar', JSON.stringify(o.menu || {}));
+                return ok();
+            },
+            alert: function (o) { console.log('[native] alert', JSON.stringify(o)); return ok({ index: 0 }); },
+            actionSheet: function (o) { console.log('[native] actionSheet', JSON.stringify(o)); return ok({ index: -1 }); },
         };
     }
     // simulate the Android back button from the console: __back()

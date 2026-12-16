@@ -12,8 +12,11 @@
 
     var Cap = window.Capacitor;
     if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform() || Cap.getPlatform() !== 'ios') return;
-    if (!Cap.isPluginAvailable || !Cap.isPluginAvailable('NativeChrome')) return; // older app build: keep the web bars
-    var NC = Cap.registerPlugin('NativeChrome');
+    // The app has no @capacitor/core bundle: native-bridge.js only, so there is
+    // no Capacitor.registerPlugin. Every plugin registered in Swift (also with
+    // bridge.registerPluginInstance) shows up on Capacitor.Plugins.
+    var NC = Cap.Plugins && Cap.Plugins.NativeChrome;
+    if (!NC) { console.warn('[ios] NativeChrome plugin missing: keeping the web bars'); return; }
     var SN = window.SudokuNative || {};
     var root = document.documentElement;
     var body = document.body;
