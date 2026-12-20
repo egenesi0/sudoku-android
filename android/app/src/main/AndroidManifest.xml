@@ -30,6 +30,12 @@
 
         </activity>
 
+        <!-- AdMob app ID (Google Mobile Ads SDK, optional rewarded videos):
+             set in res/values/admob.xml, see docs/ADS.md -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -48,4 +54,14 @@
          need to the minute, and Play allows that permission only for alarm and
          calendar apps, so it's removed (the plugin falls back to normal alarms) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- com.google.android.gms.permission.AD_ID comes in with the Google Mobile
+         Ads SDK and is kept: AdMob needs it to serve ads (non-personalised here,
+         no tracking). Play Console: Advertising ID = Yes, for Advertising or
+         marketing. See docs/ADS.md and docs/PLAY-CONSOLE.md. -->
+    <!-- The SDK also asks for Android's Privacy Sandbox APIs (Topics, attribution,
+         its ad ID). They exist for interest-based ads and measurement; this app
+         requests non-personalised ads only, so they're removed. -->
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
 </manifest>

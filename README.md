@@ -34,7 +34,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 ## Layout
 
 - `web/` — the game (submodule, public repo)
-- `native/bridge.js` — storage (Preferences), haptics, pause on background, Android back button, status bar, splash
+- `native/bridge.js` — storage (Preferences), haptics, pause on background, Android back button, status bar, splash, optional rewarded videos (AdMob, `window.sudokuHost`)
 - `native/ui.js` — app-only markup hooks: tab bar, play header, Me tab, trophies, reminders, onboarding, export/import, in-app updates
 - `native/app.css` — app-only CSS (Material 3 look, no selection/callout/overscroll), scoped to `html[data-platform="android"]`
 - `scripts/build-web.mjs` — the copy step (no bundler)
@@ -43,6 +43,7 @@ Update the game: `git submodule update --remote web && git add web && git commit
 - `docs/mockups/websync/`, `docs/mockups/icon-v2/` — the home with pills and the "Select difficulty" card; the icon directions (E chosen)
 - `store/` — Play listing text and graphics; `store/src/capture.sh` + `make.mjs` rebuild them
 - `docs/PLAY-CONSOLE.md` — publishing on Google Play
+- `docs/ADS.md` — the optional rewarded videos: decisions, consent, and where the real AdMob IDs go
 - `.github/workflows/` — `build.yml` (debug APK on every push), `release.yml` (signed APK/AAB on a `v*` tag)
 
 ## Releasing

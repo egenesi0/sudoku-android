@@ -12,6 +12,7 @@
     "assets": "node scripts/make-assets.mjs && capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#f0eee8' --splashBackgroundColorDark '#1b1b1b'"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
