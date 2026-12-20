@@ -257,13 +257,12 @@
     // - window.sudokuHost.privacy drives the "Ad privacy choices" row in
     //   Settings (native/ui.js)
     // -----------------------------------------------------------------
-    // TODO(ads): replace with the real rewarded ad unit ID from AdMob
-    // (Apps > Sudoku Android > Ad units). This one is Google's official TEST
-    // unit. While it is still here, release builds show no videos at all
-    // (see adsAllowed) so test ads can't ship. Debug builds ("Sudoku dev")
-    // always use the test unit. The app ID is in
+    // The rewarded ad unit of the Sudoku Android app in AdMob (Apps > Sudoku >
+    // Ad units > Rewarded). Release builds show no videos at all while this is
+    // still a Google test unit (see adsAllowed), so test ads can't ship. Debug
+    // builds ("Sudoku dev") always use the test unit. The app ID is in
     // android/app/src/main/res/values/admob.xml. See docs/ADS.md.
-    var REWARDED_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    var REWARDED_AD_ID = 'ca-app-pub-4705354204125790/3736881554';
     var TEST_REWARDED_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
     var GOOGLE_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
 

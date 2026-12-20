@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        TODO(ads): replace with the real AdMob APP ID of the Android app
-        (AdMob > Apps > Sudoku Android > App settings, the one with a "~").
-        This is Google's official TEST app ID. The rewarded ad unit ID is in
-        native/bridge.js (REWARDED_AD_ID). Release builds show no videos while
-        that unit is still the test one. See docs/ADS.md.
+        AdMob app ID of the Sudoku Android app (AdMob > Apps > Sudoku > App
+        settings). The rewarded ad unit ID is in native/bridge.js
+        (REWARDED_AD_ID). See docs/ADS.md.
     -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-4705354204125790~9115174622</string>
 </resources>

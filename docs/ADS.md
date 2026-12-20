@@ -17,18 +17,14 @@ There are no banners, interstitials or app-open ads. The website (sudoku-game) n
 
 The code: `native/bridge.js` (section *Ads*), the Settings row in `native/ui.js`, the plugin `@capacitor-community/admob` (8.x, for Capacitor 8).
 
-## Where to paste the real IDs
+## IDs
 
-The Android AdMob app and its rewarded unit don't exist yet. Until they do, both places hold **Google's official test IDs**, and **release builds show no ads at all** while the rewarded unit is still a test one (`adsAllowed()` in `native/bridge.js`), so a release can't ship test ads by accident. Debug builds ("Sudoku dev") always use the test unit, also after the real IDs are in.
+The Sudoku Android app in AdMob (created 20 Dec 2026, not yet linked to a store):
 
-1. In AdMob (<https://apps.admob.com>): **Apps → Add app → Android**, published on Google Play (or "not yet published" for now), name *Sudoku*. Then **Ad units → Add ad unit → Rewarded**, name e.g. *Rewarded – hint / continue*, reward amount 1, item "hint".
-2. **App ID** (`ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN`, with a `~`): paste it into
-   `android/app/src/main/res/values/admob.xml`, string `admob_app_id`
-   (replacing `ca-app-pub-3940256099942544~3347511713`).
-3. **Rewarded ad unit ID** (`ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN`, with a `/`): paste it into
-   `native/bridge.js`, `var REWARDED_AD_ID = '…'`
-   (replacing `ca-app-pub-3940256099942544/5224354917`). Leave `TEST_REWARDED_AD_ID` as it is.
-4. `npm run sync`, build, and check on a phone with the release build that a video plays (real ads: don't tap them yourself; add your phone as a test device in AdMob → Settings → Test devices instead).
+- **App ID:** `ca-app-pub-4705354204125790~9115174622`, in `android/app/src/main/res/values/admob.xml` (`admob_app_id`).
+- **Rewarded ad unit** "Rewarded": `ca-app-pub-4705354204125790/3736881554`, in `native/bridge.js` (`REWARDED_AD_ID`). Leave `TEST_REWARDED_AD_ID` as it is.
+
+Debug builds ("Sudoku dev") always use Google's test unit. If `REWARDED_AD_ID` is ever set back to a Google test unit, release builds show no ads at all (`adsAllowed()`), so test ads can't ship. New ad units can take up to an hour to fill, and the app shows limited ads until AdMob has reviewed it, which needs it linked to its Play listing (AdMob → Apps → Sudoku → Add shops). To check a release build on a phone, add the phone in AdMob → Settings → Test devices instead of tapping real ads.
 
 Both IDs are not secrets (they ship inside every APK), so they can live in the repo.
 
