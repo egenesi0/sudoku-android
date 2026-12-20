@@ -22,6 +22,12 @@
     try {
         if (localStorage.getItem('native:dev') === '1') root.dataset.dev = '';
     } catch (e) {}
+    // Pure black (Me > Settings): an all-black dark theme for OLED screens
+    // (native/app.css). Read from the localStorage mirror before first paint,
+    // then again from Preferences once storage has loaded.
+    try {
+        if (localStorage.getItem('pureBlack') === '1') root.dataset.black = '';
+    } catch (e) {}
     if (P.App && P.App.getInfo) P.App.getInfo().then(function (info) {
         var dev = /\.dev$/.test(info.id || '');
         if (dev) root.dataset.dev = '';
@@ -97,6 +103,8 @@
         // mirror was empty; apply the saved one
         var theme = cache.get('theme');
         if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
+        if (cache.get('pureBlack') === '1') root.dataset.black = '';
+        else delete root.dataset.black;
     }
 
     var ready = loadStorage().catch(function (e) {
@@ -239,10 +247,11 @@
         // Android only: colour of the strips behind the system bars on older
         // WebViews (same colours as the page background in css/style.css)
         if (P.WindowBackground) {
-            P.WindowBackground.setColor({ color: dark ? '#1b1b1b' : '#f0eee8' }).catch(function () {});
+            var black = dark && root.hasAttribute('data-black');
+            P.WindowBackground.setColor({ color: black ? '#000000' : dark ? '#1b1b1b' : '#f0eee8' }).catch(function () {});
         }
     }
-    new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-black'] });
 
     // -----------------------------------------------------------------
     // Ads: optional rewarded videos (@capacitor-community/admob), exposed to
