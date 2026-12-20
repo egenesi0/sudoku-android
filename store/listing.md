@@ -17,7 +17,7 @@ Clean, offline Sudoku with six levels, daily puzzles and hints that explain why.
 ## Full description (4000 max)
 
 ```
-A calm, good-looking Sudoku that respects your time. No ads, no account, no tracking: just puzzles.
+A calm, good-looking Sudoku that respects your time. No account, no banners, no pop-up ads: just puzzles. The only ads are optional videos you choose to watch, for an extra hint or to keep playing after a third mistake.
 
 SIX LEVELS
 From Easy to Extreme. Every puzzle has exactly one solution and can be solved with logic, no guessing.
@@ -46,9 +46,9 @@ MADE TO FEEL AT HOME
 • Your game is saved automatically, even if you close the app mid-puzzle
 
 YOUR DATA STAYS YOURS
-Everything is stored on your device. Nothing is collected or sent anywhere. Export your progress to a file whenever you want a backup or to move to a new phone.
+Your games, stats and settings are stored on your device, and the app sends none of them anywhere. Export your progress to a file whenever you want a backup or to move to a new phone. The optional videos come from Google AdMob, non-personalised, with your consent where the law requires it.
 
-Free, with no ads. If you enjoy it, you can support development on Ko-fi.
+Free. If you enjoy it, you can support development on Ko-fi.
 ```
 
 ## Italiano (it-IT)
@@ -64,7 +64,7 @@ Sudoku pulito e offline: sei livelli, un puzzle al giorno e aiuti che spiegano.
 Full description (4000 max):
 
 ```
-Un Sudoku calmo e curato, che rispetta il tuo tempo. Niente pubblicità, niente account, niente tracciamento: solo puzzle.
+Un Sudoku calmo e curato, che rispetta il tuo tempo. Niente account, niente banner, niente pubblicità a comparsa: solo puzzle. Le uniche pubblicità sono video facoltativi che scegli tu di guardare, per un aiuto in più o per continuare dopo il terzo errore.
 
 SEI LIVELLI
 Da Facile a Estremo. Ogni puzzle ha una sola soluzione e si risolve con la logica, senza tirare a indovinare.
@@ -93,9 +93,9 @@ FATTO PER FARTI SENTIRE A CASA
 • La partita si salva da sola, anche se chiudi l'app a metà puzzle
 
 I TUOI DATI RESTANO TUOI
-Tutto è salvato sul tuo dispositivo. Nulla viene raccolto o inviato altrove. Esporta i tuoi progressi in un file quando vuoi, per farne un backup o passare a un nuovo telefono.
+Partite, statistiche e impostazioni sono salvate sul tuo dispositivo, e l'app non le invia da nessuna parte. Esporta i tuoi progressi in un file quando vuoi, per farne un backup o passare a un nuovo telefono. I video facoltativi arrivano da Google AdMob, non personalizzati, con il tuo consenso dove la legge lo richiede.
 
-Gratis e senza pubblicità. Se ti piace, puoi sostenerne lo sviluppo su Ko-fi.
+Gratis. Se ti piace, puoi sostenerne lo sviluppo su Ko-fi.
 ```
 
 ## Graphics (in this folder)
