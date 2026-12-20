@@ -27,7 +27,7 @@ const BG = '#1b1b1b';
 const SHOTS = ['01-home', '02-play', '03-hint', '04-stats', '05-daily', '06-win'];
 const CAPTIONS = {
   en: [
-    ['Free · no ads · offline', 'Classic sudoku,', 'calm and clean.'],
+    ['Free · offline · no account', 'Classic sudoku,', 'calm and clean.'],
     ['Long-press to lock a number', 'Fill the grid', 'your way.'],
     ['Hints that teach', 'Stuck? Learn', 'the next step.'],
     ['Stats & history', 'Watch yourself', 'get faster.'],
@@ -35,7 +35,7 @@ const CAPTIONS = {
     ['Six levels, Easy to Extreme', 'Every solve', 'counts.'],
   ],
   it: [
-    ['Gratis · senza pubblicità · offline', 'Sudoku classico,', 'tutto con calma.'],
+    ['Gratis · offline · senza account', 'Sudoku classico,', 'tutto con calma.'],
     ['Tieni premuto per bloccare un numero', 'Riempi la griglia', 'a modo tuo.'],
     ['Aiuti che insegnano', 'Bloccato? Scopri', 'la mossa dopo.'],
     ['Statistiche e cronologia', 'Guardati', 'migliorare.'],
@@ -43,7 +43,7 @@ const CAPTIONS = {
     ['Sei livelli, da Facile a Estremo', 'Ogni vittoria', 'conta.'],
   ],
 };
-const TAGLINE = { en: 'Classic sudoku, no ads', it: 'Sudoku classico, senza pubblicità' };
+const TAGLINE = { en: 'Classic sudoku, offline', it: 'Sudoku classico, offline' };
 const SIZES = { phone: 1, tablet7: 1152 / 1080, tablet10: 1.5 }; // 1080×1920, 1152×2048, 1620×2880
 
 const font = (f) => 'file://' + join(root, 'web/fonts', f);

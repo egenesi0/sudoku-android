@@ -245,6 +245,173 @@
     new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
     // -----------------------------------------------------------------
+    // Ads: optional rewarded videos (@capacitor-community/admob), exposed to
+    // the game as window.sudokuHost.rewarded = { available(), show(kind) }.
+    // The game offers a video only when hints run out (an extra hint) or
+    // after the 3rd mistake (continue). Never a banner or interstitial.
+    // - non-personalised ads only (npa), no tracking, no ATT prompt
+    // - Google's UMP consent form, shown only where the law needs it (EEA,
+    //   UK, Switzerland: UMP decides), once the game is on screen; nothing
+    //   is requested from AdMob before that check has run
+    // - the rewarded video is loaded only when the game first asks for one
+    // - window.sudokuHost.privacy drives the "Ad privacy choices" row in
+    //   Settings (native/ui.js)
+    // -----------------------------------------------------------------
+    // The rewarded ad unit of the Sudoku Android app in AdMob (Apps > Sudoku >
+    // Ad units > Rewarded). Release builds show no videos at all while this is
+    // still a Google test unit (see adsAllowed), so test ads can't ship. Debug
+    // builds ("Sudoku dev") always use the test unit. The app ID is in
+    // android/app/src/main/res/values/admob.xml. See docs/ADS.md.
+    var REWARDED_AD_ID = 'ca-app-pub-4705354204125790/3736881554';
+    var TEST_REWARDED_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    var GOOGLE_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
+
+    var AdMob = P.AdMob;
+    var ads = {
+        dev: null,          // debug build? (from App.getInfo, below)
+        started: false,     // consent checked and the SDK initialised
+        canRequest: false,  // UMP says ads may be requested
+        privacyRequired: false,
+        state: 'idle',      // idle | loading | loaded | failed
+        failedAt: 0,
+        loading: null,      // the pending prepare promise
+        showing: false,
+    };
+    function adUnit() {
+        return ads.dev ? TEST_REWARDED_AD_ID : REWARDED_AD_ID;
+    }
+    // a release build with the test unit still in place shows nothing
+    function adsAllowed() {
+        if (!AdMob || ads.dev === null) return false;
+        return ads.dev || REWARDED_AD_ID.indexOf(GOOGLE_TEST_PUBLISHER) !== 0;
+    }
+    function adsEvent() {
+        document.dispatchEvent(new CustomEvent('sudoku:ads'));
+    }
+    function applyConsent(info) {
+        if (!info) return;
+        ads.canRequest = !!info.canRequestAds;
+        ads.privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
+        adsEvent();
+    }
+
+    // debug or release? decides the ad unit and whether ads may run at all
+    var adsBuild = (AdMob && P.App && P.App.getInfo ? P.App.getInfo() : Promise.reject())
+        .then(function (info) { ads.dev = /\.dev$/.test(info.id || ''); })
+        .catch(function () { ads.dev = false; });
+
+    async function startAds() {
+        await adsBuild;
+        if (ads.started || !adsAllowed()) return;
+        try {
+            var info = await AdMob.requestConsentInfo();
+            // shown only when UMP says this user needs it (GDPR regions)
+            if (info.status === 'REQUIRED' && info.isConsentFormAvailable) {
+                info = await AdMob.showConsentForm();
+            }
+            applyConsent(info);
+            if (!ads.canRequest) return;
+            await AdMob.initialize({
+                // no ATT prompt (iOS only anyway) and nothing aimed at children
+                tagForChildDirectedTreatment: false,
+                tagForUnderAgeOfConsent: false,
+                maxAdContentRating: 'ParentalGuidance',
+            });
+            ads.started = true;
+            adsEvent();
+        } catch (e) {
+            console.warn('[bridge] ads unavailable', e);
+        }
+    }
+
+    function preload() {
+        if (!ads.started || ads.state === 'loading' || ads.state === 'loaded') return ads.loading;
+        // after a failed load (offline, no fill) wait a little before trying again
+        if (ads.state === 'failed' && Date.now() - ads.failedAt < 30000) return null;
+        ads.state = 'loading';
+        ads.loading = AdMob.prepareRewardVideoAd({ adId: adUnit(), npa: true, isTesting: false })
+            .then(function () { ads.state = 'loaded'; adsEvent(); return true; })
+            .catch(function (e) {
+                console.warn('[bridge] rewarded ad failed to load', e);
+                ads.state = 'failed';
+                ads.failedAt = Date.now();
+                return false;
+            });
+        return ads.loading;
+    }
+
+    function withTimeout(promise, ms) {
+        return Promise.race([promise, new Promise(function (res) { setTimeout(function () { res(false); }, ms); })]);
+    }
+
+    // Plays the video. Resolves true once it has been watched to the reward and
+    // closed; false if it couldn't load or show, or was closed early.
+    // (showRewardVideoAd only settles when the reward is earned, so the
+    // Dismissed event is what ends the wait.)
+    async function showRewarded(kind) {
+        if (ads.showing || !ads.started) return false;
+        ads.showing = true;
+        try {
+            if (ads.state !== 'loaded') {
+                var loaded = await withTimeout(preload() || Promise.resolve(false), 10000);
+                if (!loaded || ads.state !== 'loaded') return false;
+            }
+            ads.state = 'idle'; // a rewarded ad is shown once; the next one loads on demand
+            return await new Promise(function (resolve) {
+                var rewarded = false;
+                var handles = [];
+                var settled = false;
+                function done(ok) {
+                    if (settled) return;
+                    settled = true;
+                    handles.forEach(function (h) { Promise.resolve(h).then(function (x) { if (x) x.remove(); }); });
+                    resolve(ok);
+                }
+                handles.push(AdMob.addListener('onRewardedVideoAdReward', function () { rewarded = true; }));
+                handles.push(AdMob.addListener('onRewardedVideoAdDismissed', function () { done(rewarded); }));
+                handles.push(AdMob.addListener('onRewardedVideoAdFailedToShow', function () { done(false); }));
+                Promise.all(handles).then(function () {
+                    return AdMob.showRewardVideoAd().then(function () { rewarded = true; });
+                }).catch(function () { done(false); });
+            });
+        } catch (e) {
+            return false;
+        } finally {
+            ads.showing = false;
+        }
+    }
+
+    window.sudokuHost = {
+        rewarded: {
+            // true when a video can be offered; asking also starts loading one
+            available: function () {
+                if (!ads.started || !adsAllowed()) return false;
+                preload();
+                return ads.state !== 'failed';
+            },
+            show: function (kind) {
+                return showRewarded(kind === 'continue' ? 'continue' : 'hint');
+            },
+        },
+        privacy: {
+            // Google: show the entry point when privacyOptionsRequirementStatus is REQUIRED
+            required: function () { return adsAllowed() && ads.privacyRequired; },
+            show: function () {
+                if (!AdMob) return Promise.resolve();
+                return AdMob.showPrivacyOptionsForm()
+                    .catch(function (e) { console.warn('[bridge] privacy options form failed', e); })
+                    .then(function () { return AdMob.requestConsentInfo(); })
+                    .then(function (info) {
+                        applyConsent(info);
+                        // consent given now for the first time: the SDK can start
+                        if (ads.canRequest && !ads.started) return startAds();
+                    })
+                    .catch(function () {});
+            },
+        },
+    };
+
+    // -----------------------------------------------------------------
     // Splash screen: hide once the game has rendered (with a safety net).
     // -----------------------------------------------------------------
     var splashHidden = false;
@@ -263,6 +430,8 @@
         (function waitForGame() {
             if (document.body && document.body.dataset.screen) {
                 requestAnimationFrame(function () { requestAnimationFrame(hideSplash); });
+                // the consent check (and its form, where required) once the game is up
+                setTimeout(startAds, 1200);
             } else if (!splashHidden) {
                 setTimeout(waitForGame, 50);
             }

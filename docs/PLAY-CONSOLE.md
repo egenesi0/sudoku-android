@@ -41,15 +41,32 @@ Answer every section. These answers fit this app as it is today:
 
 | Section | Answer |
 |---|---|
-| **Privacy policy** | URL of a page saying the app collects no personal data. Games, stats and settings (including the reminder time) are stored only on the device. The daily reminder and the monthly Ko-fi note are local notifications scheduled on the phone itself, not sent from a server, and either can be turned off in the app or in Android settings. Export creates a file that you choose where to share. The Ko-fi link opens an external website. A GitHub Pages page or a `PRIVACY.md` rendered on the public sudoku-game repo works. |
+| **Privacy policy** | URL of a page saying the app itself collects no personal data, and that the optional rewarded videos come from Google AdMob (Google Mobile Ads SDK), which collects device identifiers, app interactions and diagnostics to serve non-personalised ads, with consent asked where the law requires it and an *Ad privacy choices* option in the app's settings. Games, stats and settings (including the reminder time) are stored only on the device. The daily reminder and the monthly Ko-fi note are local notifications scheduled on the phone itself, not sent from a server, and either can be turned off in the app or in Android settings. Export creates a file that you choose where to share. The Ko-fi link opens an external website. A GitHub Pages page or a `PRIVACY.md` rendered on the public sudoku-game repo works. |
 | **App access** | All functionality is available without special access. |
-| **Ads** | No, the app doesn't contain ads. |
+| **Ads** | **Yes, the app contains ads.** Optional rewarded videos (AdMob) only, see `docs/ADS.md`. Play then shows the "Contains ads" label on the listing. |
 | **Content rating** | Fill in the IARC questionnaire. Category: *Puzzle / Game*. Answer *No* to violence, sexual content, gambling, user interaction/chat, sharing location and digital purchases. This normally gives *Everyone / PEGI 3*. |
-| **Target audience** | 13+ (or 18+). Including under-13 age groups opts you into the Families policy and stricter rules. Choosing 13+ is simplest. |
+| **Target audience** | 13+ (or 18+), and answer that the app is **not** designed for children. Including under-13 age groups opts you into the Families policy, which only allows Families-certified ad SDKs and child-directed ad settings. With ads in the app, keep it 13+. |
 | **News app** | No. |
-| **Data safety** | *Does your app collect or share any of the required user data types?* **No.** It sends nothing to any server, and all data stays on the device. Local notifications don't change this answer: they are scheduled on the device and nothing about them leaves it. See the permission list below. |
+| **Data safety** | *Does your app collect or share any of the required user data types?* **Yes**, because of the Google Mobile Ads SDK (the app itself still sends nothing; games, stats and settings stay on the device). See **Data safety with AdMob** below. |
 | **Government apps / Financial features / Health** | No / None / None. |
-| **Advertising ID** | No, the app doesn't use it. |
+| **Advertising ID** | **Yes**, the app uses the advertising ID (the Google Mobile Ads SDK declares `com.google.android.gms.permission.AD_ID`). Purpose: **Advertising or marketing**. The ads are non-personalised, but AdMob still uses the ID (e.g. for frequency capping and fraud prevention), so the permission stays in the manifest. |
+
+### Data safety with AdMob
+
+From Google's guidance for the Google Mobile Ads SDK (<https://developers.google.com/admob/android/privacy/play-data-disclosure>). Check it again before each submission, since Google updates it.
+
+- *Does your app collect or share any of the required user data types?* **Yes.**
+- *Is all of the user data collected by your app encrypted in transit?* **Yes.**
+- *Do you provide a way for users to request that their data is deleted?* **No** (the app holds no account or server data; the ad data is Google's).
+
+| Data type | Collected | Shared | Optional? | Purposes |
+|---|---|---|---|---|
+| **Device or other IDs** (advertising ID, app set ID) | Yes | Yes (with Google, for advertising) | No | Advertising or marketing; Fraud prevention, security and compliance; Analytics |
+| **App activity → App interactions** (ad views, taps, video completion) | Yes | Yes | No | Advertising or marketing; Analytics |
+| **App info and performance → Diagnostics** (crash and performance logs of the SDK) | Yes | No | No | Analytics |
+| **Location → Approximate location** (derived from the IP address) | Yes | Yes | No | Advertising or marketing; Fraud prevention, security and compliance |
+
+Data is processed ephemerally where Google says so; *collected* covers what the SDK sends to Google. Nothing in the table is linked to an account (there is none).
 
 ### Permissions in the Play build
 
@@ -57,7 +74,10 @@ These are the permissions in the merged manifest of the `play` flavor (the AAB).
 
 | Permission | From | Why |
 |---|---|---|
-| `INTERNET` | app | The WebView and opening the Ko-fi link. |
+| `INTERNET` | app | The WebView, the Ko-fi link and loading the optional ad videos. |
+| `ACCESS_NETWORK_STATE` | Google Mobile Ads SDK | Checking connectivity before loading a video. |
+| `com.google.android.gms.permission.AD_ID` | Google Mobile Ads SDK | The advertising ID AdMob needs to serve ads. Requires the Advertising ID declaration above (*Yes*, advertising). |
+| `FOREGROUND_SERVICE` | `androidx.work`, via the ads SDK | WorkManager, used by the SDK for background tasks. |
 | `VIBRATE` | `@capacitor/haptics` | Vibration on moves, mistakes and wins. |
 | `POST_NOTIFICATIONS` | `@capacitor/local-notifications` | Showing the daily reminder and the Ko-fi note. On Android 13+ the app asks for it at first launch. |
 | `RECEIVE_BOOT_COMPLETED` | `@capacitor/local-notifications` | Rescheduling pending reminders after the phone restarts. |
@@ -67,13 +87,15 @@ These are the permissions in the merged manifest of the `play` flavor (the AAB).
 
 **Not in the Play build:** `REQUEST_INSTALL_PACKAGES` and the GitHub update check belong to the `github` flavor only (`android/app/src/github/`). The Play build never contacts GitHub. If that permission ever appears in the AAB, Play will ask for a declaration and is likely to reject it, so fix the build instead.
 
-If you later add analytics, crash reporting, ads or push notifications from a server, update Data safety and the privacy policy before releasing that version.
+**Removed on purpose:** the ads SDK also asks for `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION` and `ACCESS_ADSERVICES_TOPICS` (Android Privacy Sandbox, for interest-based ads and measurement). `AndroidManifest.xml` removes them because the app requests non-personalised ads only.
+
+If you later add analytics, crash reporting, other ad formats or push notifications from a server, update Data safety and the privacy policy before releasing that version.
 
 ## 4. Store listing (Grow → Store presence → Main store listing)
 
 - **App name:** Sudoku (30 characters max)
 - **Short description** (80 characters max). Example: *Clean, offline Sudoku with hints that teach, daily puzzles and stats.*
-- **Full description** (4000 characters max): features (6 levels, daily puzzle, step-by-step hints, notes, number lock, stats and history, 6 languages, light/dark, no ads, no account, works offline).
+- **Full description** (4000 characters max): features (6 levels, daily puzzle, step-by-step hints, notes, number lock, stats and history, 6 languages, light/dark, no account, works offline; ads are only optional videos the player chooses to watch).
 - **App icon:** 512 × 512, 32-bit PNG, up to 1 MB:
   ```bash
   node -e "require('sharp')('assets/icon-only.png').resize(512,512).png().toFile('play-icon-512.png')"
