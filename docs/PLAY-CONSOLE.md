@@ -11,7 +11,7 @@ Play Console screens change often. If a label here doesn't match, look for the c
 | Item | Where it comes from |
 |---|---|
 | Google Play developer account | one-time US$25 fee, plus identity verification (step 1) |
-| `sudoku-v1.2.aab` | [GitHub release sudoku-v1.2](https://github.com/egenesi0/sudoku-mobile/releases/tag/v1.2) (or `gh release download v1.2 -p '*.aab'`) |
+| `sudoku-v1.2.aab` | [GitHub release sudoku-v1.2](https://github.com/egenesi0/sudoku-android/releases/tag/v1.2) (or `gh release download v1.2 -p '*.aab'`) |
 | App icon 512 × 512 PNG | resize `assets/icon-only.png` (step 4) |
 | Feature graphic 1024 × 500 PNG/JPG | make one (step 4) |
 | Phone screenshots: 2 to 8, PNG/JPG, 16:9 or 9:16, each side 320–3840 px | emulator or your phone (step 4) |

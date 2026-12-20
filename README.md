@@ -2,6 +2,7 @@
 
 The Android app of [Sudoku](https://sudoku.egenesio.com), built with Capacitor around the web game [sudoku-game](https://github.com/egenesi0/sudoku-game).
 The game itself lives in the `web/` submodule and is never edited from here.
+This repo was called `sudoku-mobile` until December 2026; old links redirect here.
 
 | Platform | Repo | How |
 |---|---|---|
@@ -9,12 +10,12 @@ The game itself lives in the `web/` submodule and is never edited from here.
 | Android | this repo | Capacitor wrapper around `web/`, released as APK (GitHub) and AAB (Google Play) |
 | iOS | [egenesi0/sudoku-ios](https://github.com/egenesi0/sudoku-ios) | native SwiftUI app with a Swift port of the engine, checked against the web game's test vectors |
 
-The iOS build that used to live here (Capacitor, TestFlight workflow) was removed when the native app started; it is in the history up to [PR 19](https://github.com/egenesi0/sudoku-mobile/pull/19).
+The iOS build that used to live here (Capacitor, TestFlight workflow) was removed when the native app started; it is in the history up to [PR 19](https://github.com/egenesi0/sudoku-android/pull/19).
 
 ## Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/egenesi0/sudoku-mobile.git
+git clone --recurse-submodules https://github.com/egenesi0/sudoku-android.git
 npm ci
 ```
 
