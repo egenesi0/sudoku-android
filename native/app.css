@@ -1631,3 +1631,33 @@ html[data-platform] .home-bg__board text {
     text-anchor: middle;
     dominant-baseline: central;
 }
+
+/* ─── Pure black (Me > Settings, dark theme only) ────────────────────
+   For OLED screens: the screen, the cards, the board and the bars are all
+   black. Cards keep their shape with a hairline (the outline rules below);
+   chips and buttons on a card are just off black. */
+html[data-platform="android"][data-black]:not([data-theme="light"]) {
+    --bg: #000000;
+    --bg-raise: #000000;
+    --bg-cell: #000000;
+    --surface: #000000;
+    --surface-2: #1a1a1a;
+    --nav-bg: rgba(0, 0, 0, 0.92);
+    --switch-off: #2e2e32;
+}
+html[data-platform="android"][data-black]:not([data-theme="light"]) {
+    --black-edge: #2a2a2e;
+}
+html[data-platform="android"][data-black]:not([data-theme="light"]) :is(
+    .toggle, .row, .me-card, .tool, .hud__cell, .stat-list:not(.stat-list--compact), .cal,
+    .tcard, .ns-card, .ns-score, .ns-streak, #win-list li, .win-board, .home-day, .onb__card
+) {
+    box-shadow: inset 0 0 0 1px var(--black-edge);
+}
+/* the popups: outlined, and still lifted off the dimmed screen */
+html[data-platform="android"][data-black]:not([data-theme="light"]) :is(.sheet, .diff, .trophy-new[open]) {
+    box-shadow: inset 0 0 0 1px var(--black-edge), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+html[data-platform="android"][data-black]:not([data-theme="light"]) .tabbar {
+    box-shadow: inset 0 1px 0 var(--black-edge);
+}

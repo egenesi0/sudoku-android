@@ -41,6 +41,16 @@
         ja: { notifs: "通知", dailyReminder: "毎日のリマインダー", dailyReminderD: "デイリーパズルのお知らせ", reminderTime: "時刻", kofiReminder: "Ko-fiのお知らせ", kofiReminderD: "月に1回", notifOff: "Sudokuの通知はスマートフォンの設定でオフになっています。", nDailyTitle: "デイリーチャレンジ", nDailyBody: "今日のパズル（{lv}）が待っています。", monthly: 'マンスリー', monthlyIntro: 'デイリーパズルをすべて解いた月ごとにメダルがもらえます。', monthNeed: 'デイリーパズルをすべて解く', monthText: '{m}のデイリーパズルをすべて解きました。', earnedN: '{n}個獲得', me: 'マイページ', trophies: 'トロフィー', gameSettings: 'ゲーム設定', wonN: '{n}勝', trophyNew: '新しいトロフィー', trophyText: '{lv}が解放されました。レベルを解放するたびにメダルがもらえます。', trophyNeed: '{lv}で{n}勝する', trophyEarned: '{d}に獲得', trophiesIntro: '勝つと難しいレベルが解放されます。レベルを解放するたびにメダルがもらえます。', great: 'やった！' },
     };
     Object.keys(STR_ME).forEach(function (k) { Object.assign(STR[k], STR_ME[k]); });
+    // Pure black, under Theme in the dark theme
+    var STR_BLACK = {
+        en: { pureBlack: 'Pure black', pureBlackD: 'Everything black in the dark theme, for OLED screens' },
+        it: { pureBlack: 'Nero puro', pureBlackD: 'Tutto nero nel tema scuro, per schermi OLED' },
+        fr: { pureBlack: 'Noir pur', pureBlackD: 'Tout en noir dans le thème sombre, pour les écrans OLED' },
+        de: { pureBlack: 'Reines Schwarz', pureBlackD: 'Alles schwarz im dunklen Design, für OLED-Displays' },
+        es: { pureBlack: 'Negro puro', pureBlackD: 'Todo negro en el tema oscuro, para pantallas OLED' },
+        ja: { pureBlack: 'ピュアブラック', pureBlackD: 'ダークテーマですべてを黒に（有機ELディスプレイ向け）' },
+    };
+    Object.keys(STR_BLACK).forEach(function (k) { Object.assign(STR[k], STR_BLACK[k]); });
     var LANG_NAMES = { en: 'English', it: 'Italiano', fr: 'Français', de: 'Deutsch', es: 'Español', ja: '日本語' };
     function s(key) {
         var lang = root.getAttribute('lang') || 'en';
@@ -86,6 +96,7 @@
         help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.6M12 17.2h.01"/></svg>',
         haptics: '<svg viewBox="0 0 24 24"><rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4 8v8M20 8v8"/></svg>',
         appearance: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+        black: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" style="fill:currentColor"/></svg>',
         kofi: '<svg viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M7.5 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5"/></svg>',
         privacy: '<svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
         external: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
@@ -291,6 +302,12 @@
                     '<span class="native-value" id="appearance-value"></span>' +
                     '<span class="native-chevron">' + ICON.chevron + '</span>' +
                 '</button></li>' +
+                '<li class="native-black-row"><label class="toggle" for="set-black">' +
+                    '<span class="native-icon" data-icon="black">' + ICON.black + '</span>' +
+                    '<span class="toggle__text"><span data-native="pureBlack"></span><small data-native="pureBlackD"></small></span>' +
+                    '<input type="checkbox" id="set-black" />' +
+                    '<span class="switch" aria-hidden="true"></span>' +
+                '</label></li>' +
                 '<li><button type="button" class="toggle native-row" id="set-language">' +
                     '<span class="native-icon" data-icon="language">' + ICON.language + '</span>' +
                     '<span class="toggle__text"><span data-native="language"></span></span>' +
@@ -850,6 +867,14 @@
         }));
     });
 
+    // Pure black: shown under Theme while the dark theme is on
+    var blackBox = $('#set-black', feel);
+    blackBox.addEventListener('change', function () {
+        if (blackBox.checked) root.dataset.black = '';
+        else delete root.dataset.black;
+        (window.SudokuStorage || localStorage).setItem('pureBlack', blackBox.checked ? '1' : '0');
+    });
+
     // Language: an in-app card like Select difficulty (not the system picker),
     // one row per language with a check on the current one
     var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -898,12 +923,14 @@
         });
         var dark = root.getAttribute('data-theme') !== 'light';
         $('#appearance-value').textContent = s(dark ? 'dark' : 'light');
+        $('.native-black-row', feel).hidden = !dark;
+        blackBox.checked = root.hasAttribute('data-black');
         var lang = root.getAttribute('lang') || 'en';
         $('#language-value').textContent = LANG_NAMES[lang] || lang;
         syncPlaybar();
     }
     document.addEventListener('langchange', syncSettingsText);
-    new MutationObserver(syncSettingsText).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
+    new MutationObserver(syncSettingsText).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-black', 'lang'] });
 
     // ------------------------------------------------------------------
     // Hint sheet. The game calls SudokuNative.hint(info, actions) after it has
